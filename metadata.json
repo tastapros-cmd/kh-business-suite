@@ -1,0 +1,5 @@
+{
+  "name": "ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្ម — Ice Cream Rolls & Pomegranate Juice (16 Stores)",
+  "description": "Khmer-first multi-branch business manager: daily store closing with AI voice (Gemini), true cost per cup/bottle, stock, expenses, auditors, forecasts, dual USD/KHR currency.",
+  "requestFramePermissions": ["microphone"]
+}
