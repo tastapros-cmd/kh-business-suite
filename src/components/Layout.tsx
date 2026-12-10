@@ -219,94 +219,96 @@ function MisInnerChrome({ onMenu }: { onMenu: () => void }) {
   const totN = icN + jcN;
 
   return (
-    <div className="no-print sticky top-0 z-30 border-b border-[#EAE4DC] bg-white/95 backdrop-blur">
-      {/* Row 1: ← Back Arrow + Centered "MIS" Mint-Circle Highlighted Title + Exchange Rate & Language */}
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPage('home')}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-charcoal transition hover:bg-[#FFF3EC] active:scale-95"
-            aria-label="Back to Home"
-            title={lang === 'km' ? 'ត្រឡប់ទៅម៉ឺនុយធំ' : 'Back to Home'}
-          >
-            <ArrowLeft size={19} strokeWidth={2.2} />
-          </button>
-        </div>
+    <>
+      <div className="no-print sticky top-0 z-30 border-b border-[#EAE4DC] bg-white/95 backdrop-blur">
+        {/* Row 1: ← Back Arrow + Centered "MIS" Mint-Circle Highlighted Title + Exchange Rate & Language */}
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage('home')}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-charcoal transition hover:bg-[#FFF3EC] active:scale-95"
+              aria-label="Back to Home"
+              title={lang === 'km' ? 'ត្រឡប់ទៅម៉ឺនុយធំ' : 'Back to Home'}
+            >
+              <ArrowLeft size={19} strokeWidth={2.2} />
+            </button>
+          </div>
 
-        {/* Centered Title with Soft Mint Circle Accent behind "MIS" matching Left & Right Phones */}
-        <div className="relative flex min-w-0 items-center justify-center">
-          <span className="relative inline-flex items-center truncate text-sm font-bold tracking-tight text-charcoal sm:text-base">
-            <span className="relative mr-1.5 inline-flex items-center">
-              <span className="h-6 w-6 rounded-full bg-[#BCEAE2]" />
-              <span className=" -ml-4 font-extrabold text-charcoal">MIS</span>
+          {/* Centered Title with Soft Mint Circle Accent behind "MIS" matching Left & Right Phones */}
+          <div className="relative flex min-w-0 items-center justify-center">
+            <span className="relative inline-flex items-center truncate text-sm font-bold tracking-tight text-charcoal sm:text-base">
+              <span className="relative mr-1.5 inline-flex items-center">
+                <span className="h-6 w-6 rounded-full bg-[#BCEAE2]" />
+                <span className="-ml-4 font-extrabold text-charcoal">MIS</span>
+              </span>
+              <span className="truncate">{lang === 'km' ? currentTab.shortKm.replace(/^MIS\s*/, '') : currentTab.shortEn.replace(/^MIS\s*/, '')}</span>
             </span>
-            <span className="truncate">{lang === 'km' ? currentTab.shortKm.replace(/^MIS\s*/, '') : currentTab.shortEn.replace(/^MIS\s*/, '')}</span>
-          </span>
-        </div>
+          </div>
 
-        {/* Right Compact Rate + Lang + Mobile Menu */}
-        <div className="flex items-center gap-1.5">
-          <label className="hidden items-center gap-1 rounded-full border border-[#D3D9E0] bg-white px-2.5 py-1 text-xs sm:flex" title={t('rateHint')}>
-            <span className="font-semibold text-charcoal-500">$1=</span>
-            <input
-              className="num w-[52px] text-center text-xs font-bold text-charcoal outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-              type="number"
-              min={1}
-              value={rateText}
-              onChange={(e) => {
-                setRateText(e.target.value);
-                const v = parseFloat(e.target.value);
-                if (v > 0) setRate(v);
-              }}
-            />
-            <span className="font-bold text-[#E8753E]">៛</span>
-          </label>
-
-          <button
-            type="button"
-            onClick={() => setLang(lang === 'km' ? 'en' : 'km')}
-            className="rounded-full border border-[#C8CFD7] bg-white px-2.5 py-1 text-[11px] font-bold text-charcoal transition hover:border-[#F4794B]"
-          >
-            {lang === 'km' ? 'ខ្មែរ' : 'EN'}
-          </button>
-
-          <button className="icon-circle !h-8 !w-8 lg:hidden" onClick={onMenu} aria-label="menu">
-            <Menu size={15} />
-          </button>
-        </div>
-      </div>
-
-      {/* Row 2: Horizontal Outlined Pill Module Bar ("Fees | Admission | Staff | Student" style) */}
-      <div className="mx-auto max-w-[1380px] px-3.5 pb-2.5 sm:px-6">
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
-          {MODULE_TABS.filter((m) => m.key !== 'home').map((m) => {
-            const active = page === m.key;
-            return (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => {
-                  if (m.key === 'record-closing') setEditingSaleId(null);
-                  setPage(m.key);
+          {/* Right Compact Rate + Lang + Mobile Menu */}
+          <div className="flex items-center gap-1.5">
+            <label className="hidden items-center gap-1 rounded-full border border-[#D3D9E0] bg-white px-2.5 py-1 text-xs sm:flex" title={t('rateHint')}>
+              <span className="font-semibold text-charcoal-500">$1=</span>
+              <input
+                className="num w-[52px] text-center text-xs font-bold text-charcoal outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                type="number"
+                min={1}
+                value={rateText}
+                onChange={(e) => {
+                  setRateText(e.target.value);
+                  const v = parseFloat(e.target.value);
+                  if (v > 0) setRate(v);
                 }}
-                className={cx(
-                  'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98]',
-                  active ? 'pill-active' : 'pill-idle',
-                )}
-              >
-                {lang === 'km' ? m.shortKm : m.shortEn}
-              </button>
-            );
-          })}
+              />
+              <span className="font-bold text-[#E8753E]">៛</span>
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'km' ? 'en' : 'km')}
+              className="rounded-full border border-[#C8CFD7] bg-white px-2.5 py-1 text-[11px] font-bold text-charcoal transition hover:border-[#F4794B]"
+            >
+              {lang === 'km' ? 'ខ្មែរ' : 'EN'}
+            </button>
+
+            <button className="icon-circle !h-8 !w-8 lg:hidden" onClick={onMenu} aria-label="menu">
+              <Menu size={15} />
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Horizontal Outlined Pill Module Bar ("Fees | Admission | Staff | Student" style) */}
+        <div className="mx-auto max-w-[1380px] px-3.5 pb-2.5 sm:px-6">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
+            {MODULE_TABS.filter((m) => m.key !== 'home').map((m) => {
+              const active = page === m.key;
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => {
+                    if (m.key === 'record-closing') setEditingSaleId(null);
+                    setPage(m.key);
+                  }}
+                  className={cx(
+                    'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98]',
+                    active ? 'pill-active' : 'pill-idle',
+                  )}
+                >
+                  {lang === 'km' ? m.shortKm : m.shortEn}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Row 3: Floating White MIS Filter Strip ("Batch" Select + Store Select + Coral Timestamp/Action Pill) */}
+      {/* Row 3: Floating White MIS Filter Card (scrolls naturally with page so mobile viewport stays spacious) */}
       {page !== 'record-closing' && page !== 'settings' && (
-        <div className="border-t border-[#F2EDE7] bg-[#F7F5F2] px-3.5 py-2.5 sm:px-6">
-          <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-2 rounded-[16px] border border-[#EAE5DF] bg-white p-2.5 shadow-soft sm:flex-nowrap sm:px-3.5">
-            <div className="grid flex-1 grid-cols-2 gap-2 sm:max-w-lg">
+        <div className="no-print px-3.5 pt-3 sm:px-6 lg:px-7">
+          <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-2.5 rounded-[16px] border border-[#EAE5DF] bg-white p-3 shadow-soft sm:flex-nowrap sm:px-4">
+            <div className="grid w-full flex-1 grid-cols-2 gap-2 sm:w-auto sm:max-w-lg">
               <FloatingField label={lang === 'km' ? 'មុខរបរ' : 'Business Line'}>
                 <select
                   className="input !py-1.5 text-xs font-bold"
@@ -350,7 +352,6 @@ function MisInnerChrome({ onMenu }: { onMenu: () => void }) {
               </FloatingField>
             </div>
 
-            {/* Warm Coral-Orange Sync / Date Pill Button matching "↻ 25/07/2025 18:00" in Inspiration Image */}
             <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
               <button
                 type="button"
@@ -376,7 +377,7 @@ function MisInnerChrome({ onMenu }: { onMenu: () => void }) {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

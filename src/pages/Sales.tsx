@@ -198,83 +198,83 @@ export default function Sales() {
         {/* Floating-Border Selector + Search Button matching "Select Type" + "Search" in Inspiration Image */}
         <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-end">
           {mode === 'day' && (
-            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសថ្ងៃ' : 'Select Date'} className="flex-1">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
-                  aria-label="Previous Day"
-                >
-                  <ChevronLeft size={16} />
-                </button>
+            <div className="flex flex-1 items-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+                aria-label="Previous Day"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <FloatingField label={lang === 'km' ? 'ជ្រើសរើសថ្ងៃ' : 'Select Date'} className="flex-1">
                 <input
                   type="date"
-                  className="input flex-1 text-xs font-bold"
+                  className="input text-xs font-bold"
                   value={selectedDate}
                   onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
                 />
-                <button
-                  type="button"
-                  onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-                  disabled={selectedDate >= today}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
-                  aria-label="Next Day"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </FloatingField>
+              </FloatingField>
+              <button
+                type="button"
+                onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+                disabled={selectedDate >= today}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+                aria-label="Next Day"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
 
           {mode === 'month' && (
-            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសខែ' : 'Select Month'} className="flex-1">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedYM(shiftMonth(selectedYM, -1))}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <div className="input flex flex-1 items-center justify-center text-xs font-bold">
+            <div className="flex flex-1 items-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedYM(shiftMonth(selectedYM, -1))}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <FloatingField label={lang === 'km' ? 'ជ្រើសរើសខែ' : 'Select Month'} className="flex-1">
+                <div className="input flex items-center justify-center text-xs font-bold">
                   {fmtMonthKey(selectedYM, lang)}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedYM(shiftMonth(selectedYM, 1))}
-                  disabled={selectedYM >= today.slice(0, 7)}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </FloatingField>
+              </FloatingField>
+              <button
+                type="button"
+                onClick={() => setSelectedYM(shiftMonth(selectedYM, 1))}
+                disabled={selectedYM >= today.slice(0, 7)}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
 
           {mode === 'year' && (
-            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសឆ្នាំ' : 'Select Year'} className="flex-1">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedYear((y) => y - 1)}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <div className="input num flex flex-1 items-center justify-center text-sm font-bold">
+            <div className="flex flex-1 items-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedYear((y) => y - 1)}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <FloatingField label={lang === 'km' ? 'ជ្រើសរើសឆ្នាំ' : 'Select Year'} className="flex-1">
+                <div className="input num flex items-center justify-center text-sm font-bold">
                   {selectedYear}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedYear((y) => y + 1)}
-                  disabled={selectedYear >= Number(today.slice(0, 4))}
-                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </FloatingField>
+              </FloatingField>
+              <button
+                type="button"
+                onClick={() => setSelectedYear((y) => y + 1)}
+                disabled={selectedYear >= Number(today.slice(0, 4))}
+                className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
 
           <div className="flex items-end gap-2 sm:w-64">
@@ -415,8 +415,8 @@ export default function Sales() {
                     <tr>
                       <th>{t('store')}</th>
                       <th className="!text-right">{t('units')}</th>
-                      <th className="!text-right">{t('cash')}</th>
-                      <th className="!text-right">{t('khqr')}</th>
+                      <th className="hidden sm:table-cell !text-right">{t('cash')}</th>
+                      <th className="hidden sm:table-cell !text-right">{t('khqr')}</th>
                       <th className="!text-right">{t('totalMoneyGot')}</th>
                       <th className="no-print !text-right"></th>
                     </tr>
@@ -430,22 +430,25 @@ export default function Sales() {
                             {L(DIVISION_META[r.division].short)}
                             {r.note ? ` • ${r.note}` : ''}
                           </div>
+                          <div className="num mt-0.5 text-[10px] text-charcoal-500 sm:hidden">
+                            Cash ${r.cashUSD.toFixed(0)} • QR ${r.khqrUSD.toFixed(0)}
+                          </div>
                         </td>
                         <td className="num whitespace-nowrap text-right font-bold">
                           {fmtInt(r.qty)}{' '}
                           <span className="text-[10.5px] font-normal text-charcoal-500">{L(DIVISION_META[r.division].unitLabel)}</span>
                         </td>
-                        <td>
+                        <td className="hidden sm:table-cell">
                           <Money usd={r.cashUSD} size="xs" align="right" />
                         </td>
-                        <td>
+                        <td className="hidden sm:table-cell">
                           <Money usd={r.khqrUSD} size="xs" align="right" />
                         </td>
                         <td>
                           <Money usd={r.revenueUSD} size="xs" align="right" tone="auto" />
                         </td>
                         <td className="no-print">
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-0.5">
                             <button
                               className="rounded-lg p-1.5 text-charcoal-500 hover:bg-[#FFF3EB] hover:text-[#E8753E]"
                               onClick={() => openEditRecord(r.id)}
@@ -466,10 +469,10 @@ export default function Sales() {
                     <tr className="mis-total-row">
                       <td>{lang === 'km' ? 'សរុបថ្ងៃនេះ' : 'Total'}</td>
                       <td className="num text-right">{fmtInt(dayTot.units)}</td>
-                      <td>
+                      <td className="hidden sm:table-cell">
                         <Money usd={dayTot.cash} size="xs" align="right" />
                       </td>
-                      <td>
+                      <td className="hidden sm:table-cell">
                         <Money usd={dayTot.khqr} size="xs" align="right" />
                       </td>
                       <td>
@@ -480,14 +483,15 @@ export default function Sales() {
                     <tr className="bg-white font-bold">
                       <td className="text-xs text-charcoal">{lang === 'km' ? 'ចំនួនសាខា' : 'Store Count'}</td>
                       <td className="num text-right text-xs text-charcoal">{daySales.length}</td>
-                      <td colSpan={4} className="num text-right text-xs text-charcoal-500">
+                      <td colSpan={2} className="hidden sm:table-cell"></td>
+                      <td colSpan={2} className="num text-right text-xs text-charcoal-500">
                         {missingBranchesOnDay.length > 0
                           ? lang === 'km'
-                            ? `នៅសល់ ${missingBranchesOnDay.length} សាខាមិនទាន់កត់`
+                            ? `នៅសល់ ${missingBranchesOnDay.length} សាខា`
                             : `${missingBranchesOnDay.length} pending`
                           : lang === 'km'
-                            ? 'កត់គ្រប់សាខាទាំងអស់'
-                            : 'All stores reported'}
+                            ? 'កត់គ្រប់សាខា'
+                            : 'All reported'}
                       </td>
                     </tr>
                   </tbody>

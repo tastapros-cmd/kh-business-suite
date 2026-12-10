@@ -436,11 +436,11 @@ export default function Dashboard() {
             <table className="tbl">
               <thead>
                 <tr>
-                  <th>#</th>
+                  <th className="hidden sm:table-cell">#</th>
                   <th>{t('store')}</th>
                   <th className="!text-right">{lang === 'km' ? 'លក់/ថ្ងៃ' : 'Sold/Day'}</th>
-                  <th className="!text-right">{lang === 'km' ? 'ដើម ១ឯកតា' : '1-Unit Cost'}</th>
-                  <th className="!text-right">{t('revenue')}</th>
+                  <th className="hidden md:table-cell !text-right">{lang === 'km' ? 'ដើម ១ឯកតា' : '1-Unit Cost'}</th>
+                  <th className="hidden sm:table-cell !text-right">{t('revenue')}</th>
                   <th className="!text-right">{t('netProfit')}</th>
                 </tr>
               </thead>
@@ -449,10 +449,12 @@ export default function Dashboard() {
                   const safeDiff = row.perDay - row.breakEven;
                   return (
                     <tr key={`${d}-${row.store}`}>
-                      <td className="num text-xs font-bold text-charcoal-500">{idx + 1}</td>
+                      <td className="num hidden text-xs font-bold text-charcoal-500 sm:table-cell">{idx + 1}</td>
                       <td>
                         <div className="font-bold text-charcoal">{row.branch.name[lang] || row.branch.name.km}</div>
-                        <div className="text-[10.5px] text-charcoal-500">{L(DIVISION_META[d].short)}</div>
+                        <div className="text-[10.5px] text-charcoal-500">
+                          {L(DIVISION_META[d].short)} • <span className="num sm:hidden">${row.trueUnitCostUSD.toFixed(2)}/u</span>
+                        </div>
                       </td>
                       <td className="num whitespace-nowrap text-right text-xs">
                         <span className="font-bold text-charcoal">{row.perDay.toFixed(0)}</span>
@@ -461,10 +463,10 @@ export default function Dashboard() {
                           {Number.isFinite(safeDiff) ? (safeDiff >= 0 ? `+${Math.round(safeDiff)}` : `${Math.round(safeDiff)}`) : '—'}
                         </div>
                       </td>
-                      <td>
+                      <td className="hidden md:table-cell">
                         <Money usd={row.trueUnitCostUSD} size="xs" align="right" exactUnit />
                       </td>
-                      <td>
+                      <td className="hidden sm:table-cell">
                         <Money usd={row.revenue} size="xs" align="right" />
                       </td>
                       <td>
@@ -476,10 +478,11 @@ export default function Dashboard() {
 
                 {/* Two-Tone MIS Summary Footer Rows matching Inspiration Left Phone ("Total" + "Student Count") */}
                 <tr className="mis-total-row">
-                  <td colSpan={2}>{lang === 'km' ? 'សរុបរួម' : 'Total'}</td>
+                  <td className="hidden sm:table-cell"></td>
+                  <td>{lang === 'km' ? 'សរុបរួម' : 'Total'}</td>
                   <td className="num text-right text-xs">{fmtInt(s.units)}</td>
-                  <td className="num text-right text-xs">—</td>
-                  <td>
+                  <td className="num hidden text-right text-xs md:table-cell">—</td>
+                  <td className="hidden sm:table-cell">
                     <Money usd={s.revenue} size="xs" align="right" />
                   </td>
                   <td>
@@ -487,15 +490,17 @@ export default function Dashboard() {
                   </td>
                 </tr>
                 <tr className="bg-white font-bold">
-                  <td colSpan={2} className="text-xs text-charcoal">
-                    {lang === 'km' ? 'ចំនួនសាខាសរុប' : 'Store Count'}
+                  <td className="hidden sm:table-cell"></td>
+                  <td className="text-xs text-charcoal">
+                    {lang === 'km' ? 'ចំនួនសាខា' : 'Stores'}
                   </td>
                   <td className="num text-right text-xs text-charcoal">{rankedBranches.length}</td>
-                  <td className="num text-right text-xs text-[#1A6E4A]">
+                  <td className="num hidden text-right text-xs text-[#1A6E4A] md:table-cell">
                     {profitableCount} {lang === 'km' ? 'ចំណេញ' : 'profit'}
                   </td>
-                  <td colSpan={2} className="num text-right text-xs text-[#C43232]">
-                    {rankedBranches.length - profitableCount} {lang === 'km' ? 'ត្រូវកែលម្អ' : 'attention'}
+                  <td className="hidden sm:table-cell"></td>
+                  <td className="num text-right text-xs text-[#1A6E4A]">
+                    {profitableCount}/{rankedBranches.length} ✓
                   </td>
                 </tr>
               </tbody>
