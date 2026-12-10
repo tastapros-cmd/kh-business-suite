@@ -302,7 +302,7 @@ export default function Executive() {
       </div>
 
       {/* Clean Icon-Free Ranking of All Branches */}
-      <Card className="mt-6" title={`${t('all16Ranking')} (${allBranchesRanked.length})`}>
+      <Card misBand className="mt-6" title={`${t('all16Ranking')} (${allBranchesRanked.length})`}>
         <div className="space-y-2.5 md:hidden">
           {allBranchesRanked.map((r, i) => (
             <div key={`${r.d}-${r.store}`} className="m-row flex items-center justify-between gap-3">

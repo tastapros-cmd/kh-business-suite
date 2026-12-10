@@ -1,6 +1,7 @@
 import { AppProvider, useApp } from './state/AppContext';
 import { Layout } from './components/Layout';
 import { Toast } from './components/ui';
+import HomeHub from './pages/HomeHub';
 import Dashboard from './pages/Dashboard';
 import RecordClosing from './pages/RecordClosing';
 import Sales from './pages/Sales';
@@ -15,6 +16,10 @@ import Settings from './pages/Settings';
 function Router() {
   const { page } = useApp();
   switch (page) {
+    case 'home':
+      return <HomeHub />;
+    case 'dashboard':
+      return <Dashboard />;
     case 'record-closing':
       return <RecordClosing />;
     case 'sales':
@@ -36,7 +41,7 @@ function Router() {
     case 'settings':
       return <Settings />;
     default:
-      return <Dashboard />;
+      return <HomeHub />;
   }
 }
 

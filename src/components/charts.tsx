@@ -27,7 +27,7 @@ export function DualTooltip({ active, payload, label, labelFmt, nonMoney }: any 
   );
 }
 
-const SAGE_PALETTE = ['#3F8F62', '#89C3A0', '#C7E3D1', '#5AA37A', '#9FD0B3', '#49986B'];
+const SAGE_PALETTE = ['#F4794B', '#F5A345', '#FAD096', '#EA734A', '#F7B765', '#E88940'];
 
 /**
  * Signature multi-tone sage/emerald vertical rounded-pill bar chart
@@ -75,10 +75,10 @@ export function StripedBars({
           tickFormatter={(v) => compactUSD(v)}
           width={48}
         />
-        <Tooltip cursor={{ fill: 'rgba(63,143,98,0.06)', radius: 8 }} content={<DualTooltip labelFmt={labelFmt} />} />
+        <Tooltip cursor={{ fill: 'rgba(244,121,75,0.08)', radius: 8 }} content={<DualTooltip labelFmt={labelFmt} />} />
         <Bar dataKey={dataKey} name={name} radius={[8, 8, 8, 8]} maxBarSize={14} onMouseEnter={(_, i) => setHover(i)}>
           {data.map((_, i) => (
-            <Cell key={i} fill={hover === i ? '#1F6E43' : SAGE_PALETTE[i % SAGE_PALETTE.length]} />
+            <Cell key={i} fill={hover === i ? '#C85229' : SAGE_PALETTE[i % SAGE_PALETTE.length]} />
           ))}
         </Bar>
       </BarChart>

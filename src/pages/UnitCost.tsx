@@ -498,6 +498,7 @@ export default function UnitCost() {
 
       {/* Section 2: Rent, Electricity, Wages, Booth CapEx Amortization & Custom Extras (Clean icon-free rows) */}
       <Card
+        misBand
         className="mt-6"
         title={t('overheadAndBooth')}
         subtitle={
@@ -608,13 +609,13 @@ export default function UnitCost() {
               <td><Money usd={bd.dailyFixedAllInUSD} size="sm" align="right" /></td>
               <td><Money usd={bd.totalFixedPerUnitUSD} align="right" exactUnit /></td>
             </tr>
-            <tr className="bg-charcoal text-white">
-              <td colSpan={4} className="font-bold text-white">
+            <tr className="mis-total-row">
+              <td colSpan={4} className="font-bold">
                 {lang === 'km'
                   ? `ថ្លៃដើមសរុបពិតប្រាកដ ១០០% ក្នុង ១ ${unitWord} (Full Absorption Cost)`
                   : `GRAND TOTAL FULL-ABSORPTION COST PER 1 ${unitWord.toUpperCase()}`}
               </td>
-              <td className="text-right font-bold text-white">
+              <td className="text-right font-bold">
                 <div className="num">{fmtUnitDual(bd.totalUnitCostUSD, rate)}</div>
               </td>
             </tr>

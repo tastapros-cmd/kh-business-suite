@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   Calculator,
   Calendar,
   ClipboardList,
   FileCheck2,
+  Home,
   Layers,
   LayoutGrid,
   Menu,
   Mic,
   Package,
   Pencil,
-  Plus,
+  PlusCircle,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -20,151 +22,97 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { AccentBar, cx, Pills } from './ui';
+import { cx, FloatingField, Pills } from './ui';
 import type { DivisionView, PageKey, PeriodKey } from '../types';
 import { DIVISION_META } from '../data/catalog';
-import { khDigits } from '../lib/format';
+import { fmtDate, khDigits } from '../lib/format';
 import type { TKey } from '../i18n';
 
-interface NavItem {
+interface ModuleTabItem {
   key: PageKey;
   icon: LucideIcon;
   label: TKey;
-  group: 'ops' | 'ledger' | 'audit';
+  shortKm: string;
+  shortEn: string;
 }
 
-const NAV: NavItem[] = [
-  { key: 'dashboard', icon: LayoutGrid, label: 'dashboard', group: 'ops' },
-  { key: 'sales', icon: ClipboardList, label: 'sales', group: 'ops' },
-  { key: 'unit-cost', icon: Calculator, label: 'unitCostNav', group: 'ledger' },
-  { key: 'expenses', icon: Receipt, label: 'expenses', group: 'ledger' },
-  { key: 'inventory', icon: Package, label: 'inventory', group: 'ledger' },
-  { key: 'branches', icon: Store, label: 'branchesNav', group: 'ledger' },
-  { key: 'audit-icecream', icon: ShieldCheck, label: 'auditIce', group: 'audit' },
-  { key: 'audit-juice', icon: FileCheck2, label: 'auditJuice', group: 'audit' },
-  { key: 'executive', icon: Layers, label: 'executive', group: 'audit' },
-  { key: 'settings', icon: SlidersHorizontal, label: 'settings', group: 'audit' },
+const MODULE_TABS: ModuleTabItem[] = [
+  { key: 'home', icon: Home, label: 'dashboard', shortKm: 'ម៉ឺនុយធំ', shortEn: 'All Modules' },
+  { key: 'dashboard', icon: LayoutGrid, label: 'dashboard', shortKm: 'MIS វិភាគ', shortEn: 'MIS Overview' },
+  { key: 'record-closing', icon: PlusCircle, label: 'recordClosingNav', shortKm: 'កត់ត្រាលក់', shortEn: 'Record Sale' },
+  { key: 'sales', icon: ClipboardList, label: 'sales', shortKm: 'បញ្ជីលក់', shortEn: 'Sales List' },
+  { key: 'unit-cost', icon: Calculator, label: 'unitCostNav', shortKm: 'ថ្លៃដើម ១ឯកតា', shortEn: '1-Unit Cost' },
+  { key: 'expenses', icon: Receipt, label: 'expenses', shortKm: 'ចំណាយ', shortEn: 'Expenses' },
+  { key: 'inventory', icon: Package, label: 'inventory', shortKm: 'ស្តុក & ខូចខាត', shortEn: 'Stock' },
+  { key: 'branches', icon: Store, label: 'branchesNav', shortKm: 'សាខា & តូប', shortEn: 'Branches' },
+  { key: 'audit-icecream', icon: ShieldCheck, label: 'auditIce', shortKm: 'ពិនិត្យ ការ៉េម', shortEn: 'Ice Audit' },
+  { key: 'audit-juice', icon: FileCheck2, label: 'auditJuice', shortKm: 'ពិនិត្យ ទឹកទទឹម', shortEn: 'Juice Audit' },
+  { key: 'executive', icon: Layers, label: 'executive', shortKm: 'ប្រៀបធៀបរួម', shortEn: 'Executive' },
+  { key: 'settings', icon: SlidersHorizontal, label: 'settings', shortKm: 'ការកំណត់', shortEn: 'Settings' },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { page, setPage, setEditingSaleId, t, branchesOf, lang } = useApp();
   const icCount = branchesOf('icecream').length;
   const jcCount = branchesOf('juice').length;
-  const recordingActive = page === 'record-closing';
-
-  const groups: { id: NavItem['group']; km: string; en: string }[] = [
-    { id: 'ops', km: 'ប្រតិបត្តិការ', en: 'OPERATIONS' },
-    { id: 'ledger', km: 'ថ្លៃដើម & ស្តុក', en: 'COST & LEDGER' },
-    { id: 'audit', km: 'សវនកម្ម & ប្រព័ន្ធ', en: 'AUDIT & SYSTEM' },
-  ];
 
   return (
-    <nav className="flex h-full flex-col justify-between bg-[#EDF0F6] px-3 py-3.5">
-      <div className="space-y-3 overflow-y-auto no-scrollbar">
-        {/* Architectural Brand Header */}
-        <div className="flex items-center gap-2.5 px-1.5 pt-0.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-black/15 bg-charcoal text-xs font-bold tracking-tight text-white shadow-sm">
-            ១៦
-          </div>
-          <div className="min-w-0">
-            <div className="truncate text-[14.5px] font-bold tracking-tight text-charcoal">{t('appName')}</div>
-            <div className="truncate text-[10.5px] font-medium text-charcoal-500">{t('appSub')}</div>
-          </div>
-        </div>
-
-        {/* Dedicated Tactile Action Deck for Record Daily Store Closing */}
+    <nav className="flex h-full flex-col justify-between bg-white px-3 py-3.5">
+      <div className="space-y-1 overflow-y-auto no-scrollbar">
+        {/* Warm Gradient Brand Card in Desktop Sidebar */}
         <button
           type="button"
           onClick={() => {
-            setEditingSaleId(null);
-            setPage('record-closing');
+            setPage('home');
             onNavigate?.();
           }}
-          className={cx(
-            'group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-[16px_10px_16px_16px] px-3 py-2.5 text-left text-[12.5px] font-bold transition active:translate-y-[1px]',
-            recordingActive
-              ? 'border border-black/20 bg-charcoal text-white shadow-[0_6px_16px_-4px_rgba(21,23,32,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]'
-              : 'neo-key text-charcoal hover:bg-white',
-          )}
+          className="mis-hero-gradient mb-3 flex w-full items-center gap-2.5 rounded-[14px] p-3 text-left text-white shadow-sm transition hover:brightness-[0.98]"
         >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span
-              className={cx(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] transition',
-                recordingActive ? 'bg-white/15 text-white' : 'bg-[#E6F4EC] text-[#1B6B3F]',
-              )}
-            >
-              <Plus size={15} strokeWidth={2.4} />
-            </span>
-            <span className="truncate">{t('recordClosingNav')}</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#F4794B]">
+            ១៦
           </span>
-          <Mic size={13} className={cx('shrink-0', recordingActive ? 'text-white/75' : 'text-charcoal-500')} />
+          <span className="min-w-0">
+            <span className="block truncate text-[13.5px] font-bold leading-tight">{t('appName')}</span>
+            <span className="block truncate text-[10.5px] text-white/90">MIS • {t('appSub')}</span>
+          </span>
         </button>
 
-        {/* Grouped Architectural Folder-Tab Menu */}
-        <div className="space-y-2.5">
-          {groups.map((g) => {
-            const items = NAV.filter((n) => n.group === g.id);
-            return (
-              <div key={g.id}>
-                <div className="mb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-charcoal-500/80">
-                  {lang === 'km' ? g.km : g.en}
-                </div>
-                <div className="space-y-0.5">
-                  {items.map((n) => {
-                    const Icon = n.icon;
-                    const active = page === n.key;
-                    return (
-                      <button
-                        key={n.key}
-                        onClick={() => {
-                          setPage(n.key);
-                          onNavigate?.();
-                        }}
-                        className={cx(
-                          'relative flex w-full items-center gap-2.5 rounded-[13px_9px_13px_13px] px-2.5 py-1.5 text-left text-[12.5px] transition',
-                          active
-                            ? 'neo-key font-bold text-charcoal'
-                            : 'font-medium text-charcoal-500 hover:bg-white/60 hover:text-charcoal',
-                        )}
-                      >
-                        {active && <span className="h-4 w-[3px] shrink-0 rounded-[1.5px] bg-charcoal" />}
-                        <span
-                          className={cx(
-                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px]',
-                            active ? 'bg-[#EEF0F6] text-charcoal' : 'text-charcoal-500',
-                          )}
-                        >
-                          <Icon size={14.5} strokeWidth={active ? 2.2 : 1.85} />
-                        </span>
-                        <span className="truncate">{t(n.label)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {MODULE_TABS.map((n) => {
+          const Icon = n.icon;
+          const active = page === n.key;
+          return (
+            <button
+              key={n.key}
+              type="button"
+              onClick={() => {
+                if (n.key === 'record-closing') setEditingSaleId(null);
+                setPage(n.key);
+                onNavigate?.();
+              }}
+              className={cx(
+                'flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-[12.5px] transition',
+                active
+                  ? 'pill-active font-bold text-white'
+                  : 'font-semibold text-[#47505B] hover:bg-[#FFF6F0] hover:text-[#E8753E]',
+              )}
+            >
+              <Icon size={15.5} strokeWidth={active ? 2.2 : 1.85} className="shrink-0" />
+              <span className="truncate">{n.key === 'home' ? (lang === 'km' ? 'ទំព័រដើម (ម៉ឺនុយធំ)' : 'Home Launcher') : t(n.label)}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tactile Division Ledger Summary Tile (Zero Glow Bullets) */}
-      <div className="mt-2 rounded-[16px_10px_16px_16px] border border-[#151720]/[0.065] bg-white p-2.5 text-[11px] text-charcoal-500 shadow-sm">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 font-medium text-charcoal">
-            <AccentBar division="icecream" />
-            <span>{DIVISION_META.icecream.name.km}</span>
-          </span>
-          <span className="num rounded-[6px] bg-[#EEF0F6] px-1.5 py-0.5 text-[10.5px] font-bold text-charcoal">
+      <div className="mt-2 rounded-[14px] border border-[#F1DFD1] bg-[#FFF8F3] p-2.5 text-[11px] text-charcoal-500">
+        <div className="flex items-center justify-between font-semibold text-charcoal">
+          <span>{DIVISION_META.icecream.name.km}</span>
+          <span className="num rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#E8753E]">
             {lang === 'km' ? khDigits(icCount) : icCount}
           </span>
         </div>
-        <div className="mt-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-2 font-medium text-charcoal">
-            <AccentBar division="juice" />
-            <span>{DIVISION_META.juice.short.km} ១០០%</span>
-          </span>
-          <span className="num rounded-[6px] bg-[#EEF0F6] px-1.5 py-0.5 text-[10.5px] font-bold text-charcoal">
+        <div className="mt-1 flex items-center justify-between font-semibold text-charcoal">
+          <span>{DIVISION_META.juice.short.km} ១០០%</span>
+          <span className="num rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#E8753E]">
             {lang === 'km' ? khDigits(jcCount) : jcCount}
           </span>
         </div>
@@ -173,43 +121,32 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/**
- * Recessed Neo-Soft Division Menu Tabs — Zero Glow Bullets, Fits 100% Inside Desktop Top Bar
- */
 export function DivisionSwitcher() {
   const { filters, setFilters, t, L, branchesOf, lang } = useApp();
   const icN = branchesOf('icecream').length;
   const jcN = branchesOf('juice').length;
   const totN = icN + jcN;
   const cnt = (n: number) => (lang === 'km' ? `${khDigits(n)}` : `${n}`);
-  const opts: { v: DivisionView; bar: string; label: string; count: string }[] = [
-    { v: 'all', bar: '#2E8555', label: t('allCompany'), count: cnt(totN) },
-    { v: 'icecream', bar: '#6548E2', label: L(DIVISION_META.icecream.short), count: cnt(icN) },
-    { v: 'juice', bar: '#D96B45', label: L(DIVISION_META.juice.short), count: cnt(jcN) },
+  const opts: { v: DivisionView; label: string }[] = [
+    { v: 'all', label: `${t('allCompany')} (${cnt(totN)})` },
+    { v: 'icecream', label: `${L(DIVISION_META.icecream.short)} (${cnt(icN)})` },
+    { v: 'juice', label: `${L(DIVISION_META.juice.short)} (${cnt(jcN)})` },
   ];
   return (
-    <div className="neo-well inline-flex items-center gap-1 !rounded-[14px] p-1">
+    <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
       {opts.map((o) => {
         const active = filters.division === o.v;
         return (
           <button
             key={o.v}
+            type="button"
             onClick={() => setFilters({ division: o.v, store: 0 })}
             className={cx(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-semibold transition sm:px-3',
-              active ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500 hover:text-charcoal',
+              'shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition',
+              active ? 'pill-active' : 'pill-idle',
             )}
           >
-            <span className="h-3 w-[3px] shrink-0 rounded-[1.5px]" style={{ background: o.bar }} />
-            <span>{o.label}</span>
-            <span
-              className={cx(
-                'num rounded-[6px] px-1.5 py-0.2 text-[10px] font-bold',
-                active ? 'bg-[#EEF0F6] text-charcoal' : 'text-charcoal-500/80',
-              )}
-            >
-              {o.count}
-            </span>
+            {o.label}
           </button>
         );
       })}
@@ -225,9 +162,9 @@ export function StoreSelect({ value, onChange, allLabel }: { value: number; onCh
       : branchesOf(filters.division);
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1.5">
       <select
-        className="neo-key h-8 max-w-[140px] rounded-[11px] px-2.5 text-xs font-semibold outline-none sm:max-w-[175px]"
+        className="input !py-1.5 text-xs font-semibold"
         value={value}
         onChange={(e) => onChange(+e.target.value)}
       >
@@ -244,88 +181,76 @@ export function StoreSelect({ value, onChange, allLabel }: { value: number; onCh
               </option>
             ))}
       </select>
-      <button type="button" onClick={() => setPage('branches')} title={t('branchMgrTitle')} className="icon-circle !h-8 !w-8 !rounded-[10px]">
+      <button type="button" onClick={() => setPage('branches')} title={t('branchMgrTitle')} className="icon-circle !h-8 !w-8">
         <Pencil size={12} />
       </button>
     </div>
   );
 }
 
-function Header({ onMenu }: { onMenu: () => void }) {
-  const { lang, setLang, rate, setRate, t, filters, setFilters, syncStatus, syncNow, setPage, setEditingSaleId } = useApp();
+/**
+ * MIS Sub-Page Top Bar + Outlined Pill Module Switcher + Floating Filter Card
+ * directly modeled on the Left & Right Phones ("← MIS Dashboard", "Fees | Admission | Staff | Student", "Batch" card)
+ */
+function MisInnerChrome({ onMenu }: { onMenu: () => void }) {
+  const {
+    page,
+    setPage,
+    setEditingSaleId,
+    lang,
+    setLang,
+    rate,
+    setRate,
+    today,
+    t,
+    L,
+    filters,
+    setFilters,
+    branchesOf,
+    syncNow,
+    syncStatus,
+  } = useApp();
   const [rateText, setRateText] = useState(String(rate));
   React.useEffect(() => setRateText(String(rate)), [rate]);
 
+  const currentTab = MODULE_TABS.find((m) => m.key === page) ?? MODULE_TABS[1];
+  const icN = branchesOf('icecream').length;
+  const jcN = branchesOf('juice').length;
+  const totN = icN + jcN;
+
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#151720]/[0.06] bg-[#F4F6FA]/92 backdrop-blur-md">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 lg:flex-nowrap lg:px-6">
-        {/* Mobile Brand + Sync Chip (Zero Glow Dots) */}
-        <div className="flex min-w-0 items-center gap-2 lg:hidden">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-charcoal text-[11px] font-bold text-white">
-            ១៦
+    <div className="no-print sticky top-0 z-30 border-b border-[#EAE4DC] bg-white/95 backdrop-blur">
+      {/* Row 1: ← Back Arrow + Centered "MIS" Mint-Circle Highlighted Title + Exchange Rate & Language */}
+      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPage('home')}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-charcoal transition hover:bg-[#FFF3EC] active:scale-95"
+            aria-label="Back to Home"
+            title={lang === 'km' ? 'ត្រឡប់ទៅម៉ឺនុយធំ' : 'Back to Home'}
+          >
+            <ArrowLeft size={19} strokeWidth={2.2} />
+          </button>
+        </div>
+
+        {/* Centered Title with Soft Mint Circle Accent behind "MIS" matching Left & Right Phones */}
+        <div className="relative flex min-w-0 items-center justify-center">
+          <span className="relative inline-flex items-center truncate text-sm font-bold tracking-tight text-charcoal sm:text-base">
+            <span className="relative mr-1.5 inline-flex items-center">
+              <span className="h-6 w-6 rounded-full bg-[#BCEAE2]" />
+              <span className=" -ml-4 font-extrabold text-charcoal">MIS</span>
+            </span>
+            <span className="truncate">{lang === 'km' ? currentTab.shortKm.replace(/^MIS\s*/, '') : currentTab.shortEn.replace(/^MIS\s*/, '')}</span>
           </span>
-          <span className="truncate text-[14.5px] font-bold tracking-tight text-charcoal">{t('appName')}</span>
-          <button
-            type="button"
-            onClick={() => {
-              syncNow();
-              setPage('settings');
-            }}
-            className={cx(
-              'inline-flex h-6 items-center gap-1 rounded-[8px] border px-2 text-[10px] font-bold uppercase tracking-wide',
-              syncStatus.connected
-                ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]'
-                : 'border-[#151720]/[0.07] bg-white text-charcoal-500',
-            )}
-          >
-            <RefreshCw size={10} className={cx(syncStatus.syncing && 'animate-spin')} />
-            <span>{syncStatus.connected ? 'Sync' : 'Local'}</span>
-          </button>
         </div>
 
-        {/* Desktop Switchers: Fits 100% cleanly without horizontal scrolling */}
-        <div className="hidden items-center gap-2 lg:flex">
-          <DivisionSwitcher />
-          <StoreSelect value={filters.store} onChange={(store) => setFilters({ store })} allLabel={t('allStores')} />
-        </div>
-
-        {/* Right Controls */}
+        {/* Right Compact Rate + Lang + Mobile Menu */}
         <div className="flex items-center gap-1.5">
-          {/* Desktop 1-Click Quick Record Closing Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setEditingSaleId(null);
-              setPage('record-closing');
-            }}
-            className="hidden items-center gap-1.5 rounded-[11px] border border-black/15 bg-charcoal px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-charcoal-700 xl:inline-flex"
-          >
-            <Mic size={13} />
-            <span>{t('recordClosingNav')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              syncNow();
-              setPage('settings');
-            }}
-            className={cx(
-              'hidden items-center gap-1.5 rounded-[11px] border px-2.5 py-1.5 text-[11px] font-bold transition lg:inline-flex',
-              syncStatus.connected
-                ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]'
-                : 'neo-key text-charcoal-500',
-            )}
-            title={t('syncTitle')}
-          >
-            <RefreshCw size={11} className={cx(syncStatus.syncing && 'animate-spin')} />
-            <span>{syncStatus.mode === 'cloud' ? 'CLOUD' : syncStatus.connected ? 'SYNC' : 'LOCAL'}</span>
-          </button>
-
-          <label className="neo-well flex items-center gap-1 !rounded-[12px] py-1 pl-2.5 pr-1 text-[11px] sm:text-xs" title={t('rateHint')}>
+          <label className="hidden items-center gap-1 rounded-full border border-[#D3D9E0] bg-white px-2.5 py-1 text-xs sm:flex" title={t('rateHint')}>
             <span className="font-semibold text-charcoal-500">$1=</span>
             <input
-              className="num neo-key w-[52px] rounded-[8px] px-1.5 py-0.5 text-center text-[11px] font-bold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none sm:w-[60px] sm:text-xs"
+              className="num w-[52px] text-center text-xs font-bold text-charcoal outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               type="number"
               min={1}
               value={rateText}
@@ -335,165 +260,220 @@ function Header({ onMenu }: { onMenu: () => void }) {
                 if (v > 0) setRate(v);
               }}
             />
-            <span className="pr-1 font-bold text-charcoal">៛</span>
+            <span className="font-bold text-[#E8753E]">៛</span>
           </label>
 
-          <div className="neo-well flex items-center !rounded-[12px] p-0.5 text-[11px] font-semibold sm:text-xs">
-            {(['km', 'en'] as const).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className={cx(
-                  'rounded-[9px] px-2 py-1 transition',
-                  lang === l ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500',
-                )}
-              >
-                {l === 'km' ? 'ខ្មែរ' : 'EN'}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'km' ? 'en' : 'km')}
+            className="rounded-full border border-[#C8CFD7] bg-white px-2.5 py-1 text-[11px] font-bold text-charcoal transition hover:border-[#F4794B]"
+          >
+            {lang === 'km' ? 'ខ្មែរ' : 'EN'}
+          </button>
 
-          <button className="icon-circle !h-8 !w-8 !rounded-[10px] lg:hidden" onClick={onMenu} aria-label="menu">
-            <Menu size={16} />
+          <button className="icon-circle !h-8 !w-8 lg:hidden" onClick={onMenu} aria-label="menu">
+            <Menu size={15} />
           </button>
         </div>
       </div>
 
-      {/* Row 2 on Mobile only */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#151720]/[0.04] px-3 py-2 lg:hidden">
-        <DivisionSwitcher />
-        <StoreSelect value={filters.store} onChange={(store) => setFilters({ store })} allLabel={t('allStores')} />
+      {/* Row 2: Horizontal Outlined Pill Module Bar ("Fees | Admission | Staff | Student" style) */}
+      <div className="mx-auto max-w-[1380px] px-3.5 pb-2.5 sm:px-6">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
+          {MODULE_TABS.filter((m) => m.key !== 'home').map((m) => {
+            const active = page === m.key;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => {
+                  if (m.key === 'record-closing') setEditingSaleId(null);
+                  setPage(m.key);
+                }}
+                className={cx(
+                  'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98]',
+                  active ? 'pill-active' : 'pill-idle',
+                )}
+              >
+                {lang === 'km' ? m.shortKm : m.shortEn}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </header>
+
+      {/* Row 3: Floating White MIS Filter Strip ("Batch" Select + Store Select + Coral Timestamp/Action Pill) */}
+      {page !== 'record-closing' && page !== 'settings' && (
+        <div className="border-t border-[#F2EDE7] bg-[#F7F5F2] px-3.5 py-2.5 sm:px-6">
+          <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-2 rounded-[16px] border border-[#EAE5DF] bg-white p-2.5 shadow-soft sm:flex-nowrap sm:px-3.5">
+            <div className="grid flex-1 grid-cols-2 gap-2 sm:max-w-lg">
+              <FloatingField label={lang === 'km' ? 'មុខរបរ' : 'Business Line'}>
+                <select
+                  className="input !py-1.5 text-xs font-bold"
+                  value={filters.division}
+                  onChange={(e) => setFilters({ division: e.target.value as DivisionView, store: 0 })}
+                >
+                  <option value="all">
+                    {t('allCompany')} ({lang === 'km' ? khDigits(totN) : totN})
+                  </option>
+                  <option value="icecream">
+                    {L(DIVISION_META.icecream.short)} ({lang === 'km' ? khDigits(icN) : icN})
+                  </option>
+                  <option value="juice">
+                    {L(DIVISION_META.juice.short)} ({lang === 'km' ? khDigits(jcN) : jcN})
+                  </option>
+                </select>
+              </FloatingField>
+
+              <FloatingField label={lang === 'km' ? 'សាខា' : 'Branch'}>
+                <select
+                  className="input !py-1.5 text-xs font-bold"
+                  value={filters.store}
+                  onChange={(e) => setFilters({ store: +e.target.value })}
+                >
+                  <option value={0}>{t('allStores')}</option>
+                  {(filters.division === 'all'
+                    ? Array.from(new Set(branchesOf('all').map((b) => b.id))).sort((a, b) => a - b).map((id) => ({
+                        id,
+                        label: lang === 'km' ? `សាខាទី ${khDigits(id)}` : `Store ${id}`,
+                      }))
+                    : branchesOf(filters.division).map((b) => ({
+                        id: b.id,
+                        label: b.name[lang] || b.name.km,
+                      }))
+                  ).map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </FloatingField>
+            </div>
+
+            {/* Warm Coral-Orange Sync / Date Pill Button matching "↻ 25/07/2025 18:00" in Inspiration Image */}
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+              <button
+                type="button"
+                onClick={() => syncNow()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F4794B] px-3.5 py-2 text-[11.5px] font-bold text-white shadow-pill transition active:scale-95 sm:flex-initial"
+              >
+                <RefreshCw size={12} className={cx(syncStatus.syncing && 'animate-spin')} />
+                <span className="num">{fmtDate(today, lang)}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSaleId(null);
+                  setPage('record-closing');
+                }}
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#F4794B] bg-[#FFF4EE] px-3 py-2 text-[11.5px] font-bold text-[#E06335] transition active:scale-95"
+              >
+                <Mic size={13} />
+                <span>{lang === 'km' ? 'កត់លក់' : 'Record'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
 /**
- * Sculpted Neo-Soft Cradle Dock for Mobile:
- * Features a smooth SVG concave center scoop cradling the tactile Record Closing button,
- * plus crisp horizontal top indicator bars on active tabs (zero glow rings or dots).
+ * Clean 4-Tab White Bottom Bar + Floating Coral Quick-Action FAB
+ * directly matching the Center Phone bottom bar & floating coral circle button in the inspiration image!
  */
-function MobileBottomNav({ onOpenMore }: { onOpenMore: () => void }) {
+function MobileBottomNav() {
   const { page, setPage, setEditingSaleId, lang } = useApp();
-  const isMore =
-    page === 'expenses' ||
-    page === 'inventory' ||
-    page === 'branches' ||
-    page === 'audit-icecream' ||
-    page === 'audit-juice' ||
-    page === 'executive' ||
-    page === 'settings';
 
-  const TabBtn = ({
-    active,
-    onClick,
-    icon: Icon,
-    label,
-  }: {
-    active: boolean;
-    onClick: () => void;
-    icon: LucideIcon;
-    label: string;
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cx(
-        'relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[10.5px] font-semibold transition',
-        active ? 'text-charcoal font-bold' : 'text-charcoal-500',
-      )}
-    >
-      <span
-        className={cx(
-          'absolute top-0.5 h-[2.5px] w-4 rounded-full transition-opacity',
-          active ? 'bg-charcoal opacity-100' : 'opacity-0',
-        )}
-      />
-      <Icon size={18.5} strokeWidth={active ? 2.3 : 1.75} />
-      <span>{label}</span>
-    </button>
-  );
+  const items: { key: PageKey; activeMatch: boolean; icon: LucideIcon; km: string; en: string; onTap: () => void }[] = [
+    {
+      key: 'home',
+      activeMatch: page === 'home',
+      icon: Home,
+      km: 'ទំព័រដើម',
+      en: 'Home',
+      onTap: () => setPage('home'),
+    },
+    {
+      key: 'dashboard',
+      activeMatch:
+        page === 'dashboard' ||
+        page === 'unit-cost' ||
+        page === 'audit-icecream' ||
+        page === 'audit-juice' ||
+        page === 'executive',
+      icon: LayoutGrid,
+      km: 'MIS វិភាគ',
+      en: 'MIS',
+      onTap: () => setPage('dashboard'),
+    },
+    {
+      key: 'sales',
+      activeMatch: page === 'sales' || page === 'expenses' || page === 'inventory' || page === 'branches',
+      icon: ClipboardList,
+      km: 'របាយការណ៍',
+      en: 'Reports',
+      onTap: () => setPage('sales'),
+    },
+    {
+      key: 'settings',
+      activeMatch: page === 'settings',
+      icon: SlidersHorizontal,
+      km: 'ការកំណត់',
+      en: 'Settings',
+      onTap: () => setPage('settings'),
+    },
+  ];
 
   return (
-    <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-40 px-2.5 pb-2 lg:hidden pointer-events-none">
-      <div className="pointer-events-auto relative mx-auto max-w-md">
-        {/* Sculpted SVG Neo-Soft Floating Dock with Concave Center Cradle */}
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_-6px_20px_rgba(18,22,38,0.08)]"
-          viewBox="0 0 400 66"
-          fill="none"
-          preserveAspectRatio="none"
+    <>
+      {/* Floating Coral-Orange Quick Record / Voice FAB matching Center Phone bottom-right button */}
+      {page !== 'record-closing' && (
+        <button
+          type="button"
+          onClick={() => {
+            setEditingSaleId(null);
+            setPage('record-closing');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          aria-label="Record Daily Closing"
+          className="no-print fixed bottom-[76px] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#F4794B] text-white shadow-[0_6px_16px_rgba(244,121,75,0.42)] transition active:scale-95 lg:hidden"
         >
-          <path
-            d="M22 8H146C159 8 165 8 172 19C179 30 188 36 200 36C212 36 221 30 228 19C235 8 241 8 254 8H378C389 8 398 17 398 28V46C398 56 389 64 378 64H22C11 64 2 56 2 46V28C2 17 11 8 22 8Z"
-            fill="#FFFFFF"
-            stroke="#151720"
-            strokeOpacity="0.08"
-            strokeWidth="1.1"
-          />
-        </svg>
+          <Mic size={20} />
+        </button>
+      )}
 
-        <div className="relative z-10 grid grid-cols-5 items-end px-2 pt-2 pb-1.5">
-          <TabBtn
-            active={page === 'dashboard'}
-            onClick={() => setPage('dashboard')}
-            icon={LayoutGrid}
-            label={lang === 'km' ? 'ទំព័រដើម' : 'Home'}
-          />
-
-          <TabBtn
-            active={page === 'sales'}
-            onClick={() => setPage('sales')}
-            icon={ClipboardList}
-            label={lang === 'km' ? 'បញ្ជីលក់' : 'Sales'}
-          />
-
-          {/* Center Tactile Squircle Medallion nestled inside the SVG Cradle */}
-          <button
-            type="button"
-            onClick={() => {
-              setEditingSaleId(null);
-              setPage('record-closing');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex flex-col items-center justify-center -mt-6"
-          >
-            <span
-              className={cx(
-                'flex h-12 w-12 items-center justify-center rounded-[18px] border transition active:scale-95',
-                page === 'record-closing'
-                  ? 'border-[#1B6B3F] bg-[#1F7A49] text-white shadow-[0_8px_18px_-4px_rgba(31,122,73,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]'
-                  : 'border-black/20 bg-charcoal text-white shadow-[0_8px_18px_-4px_rgba(21,23,32,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]',
-              )}
-            >
-              <Mic size={19} />
-            </span>
-            <span
-              className={cx(
-                'mt-1 text-[10px] font-bold',
-                page === 'record-closing' ? 'text-[#1B6B3F]' : 'text-charcoal',
-              )}
-            >
-              {lang === 'km' ? 'កត់ត្រាលក់' : 'Record'}
-            </span>
-          </button>
-
-          <TabBtn
-            active={page === 'unit-cost'}
-            onClick={() => setPage('unit-cost')}
-            icon={Calculator}
-            label={lang === 'km' ? 'ថ្លៃដើម' : '1-Unit'}
-          />
-
-          <TabBtn
-            active={isMore}
-            onClick={onOpenMore}
-            icon={Menu}
-            label={lang === 'km' ? 'ម៉ឺនុយ' : 'More'}
-          />
+      {/* Clean Flat White 4-Tab Bottom Bar matching Center Phone */}
+      <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[#EAE5DF] bg-white lg:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-4 items-center px-2 py-1.5">
+          {items.map((it) => {
+            const Icon = it.icon;
+            return (
+              <button
+                key={it.key}
+                type="button"
+                onClick={it.onTap}
+                className="flex flex-col items-center justify-center gap-0.5 py-0.5 text-[11px] transition active:scale-95"
+              >
+                <span
+                  className={cx(
+                    'flex h-7 w-9 items-center justify-center rounded-[10px] transition',
+                    it.activeMatch ? 'bg-[#F69B3D] text-white shadow-sm' : 'text-[#868E99]',
+                  )}
+                >
+                  <Icon size={17} strokeWidth={it.activeMatch ? 2.3 : 1.8} />
+                </span>
+                <span className={cx('whitespace-nowrap', it.activeMatch ? 'font-bold text-[#EA7E37]' : 'font-medium text-[#7A828E]')}>
+                  {lang === 'km' ? it.km : it.en}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }
 
@@ -506,21 +486,21 @@ export function PeriodFilter() {
     { value: '1Y', label: t('p1y') },
   ];
   return (
-    <div className="no-print flex flex-wrap items-center gap-1.5">
+    <div className="no-print flex max-w-full flex-wrap items-center gap-1.5">
       <Pills size="sm" options={opts} value={filters.period === 'custom' ? ('30D' as PeriodKey) : filters.period} onChange={(period) => setFilters({ period })} />
       <button
         type="button"
         onClick={() => setFilters(filters.period === 'custom' ? { period: '30D' } : { period: 'custom', from: range.from, to: range.to })}
-        className={cx('icon-circle !h-8 !w-8 !rounded-[10px]', filters.period === 'custom' && '!bg-charcoal !text-white')}
+        className={cx('icon-circle !h-8 !w-8', filters.period === 'custom' && '!border-transparent !bg-[#F4794B] !text-white')}
         title={t('pCustom')}
       >
         <Calendar size={14} />
       </button>
       {filters.period === 'custom' && (
-        <div className="flex w-full items-center gap-1.5 text-xs sm:w-auto">
-          <input type="date" className="input !w-auto flex-1 !py-1 text-xs" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
+        <div className="mt-1 flex w-full items-center gap-1.5 text-xs sm:mt-0 sm:w-auto">
+          <input type="date" className="input !w-auto min-w-0 flex-1 !py-1 text-xs" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
           <span>–</span>
-          <input type="date" className="input !w-auto flex-1 !py-1 text-xs" value={filters.to} onChange={(e) => setFilters({ to: e.target.value })} />
+          <input type="date" className="input !w-auto min-w-0 flex-1 !py-1 text-xs" value={filters.to} onChange={(e) => setFilters({ to: e.target.value })} />
         </div>
       )}
     </div>
@@ -537,43 +517,46 @@ export function PageHeader({
   title: string;
   icon3d?: string;
   subtitle?: React.ReactNode;
-  /** Simple 1-sentence friendly explanation box so beginners understand the page immediately */
   helper?: React.ReactNode;
   children?: React.ReactNode;
   period?: boolean;
 }) {
   return (
-    <div className="mb-4 sm:mb-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-[20px] font-bold leading-snug tracking-tight text-charcoal sm:text-[24px]">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-xs font-medium text-charcoal-500">{subtitle}</p>}
+    <div className="mb-4">
+      <div className="rounded-[18px] border border-[#EAE5DF] bg-white p-3.5 shadow-soft sm:p-4">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[18px] font-bold leading-snug tracking-tight text-charcoal sm:text-[21px]">{title}</h1>
+            {subtitle && <p className="mt-0.5 text-xs text-charcoal-500">{subtitle}</p>}
+          </div>
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            {children}
+            {period && <PeriodFilter />}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {children}
-          {period && <PeriodFilter />}
-        </div>
+        {helper && (
+          <div className="mt-2.5 rounded-[12px] border border-[#F5DEC9] bg-[#FFF8F2] px-3 py-2 text-xs leading-relaxed text-[#6E5644]">
+            {helper}
+          </div>
+        )}
       </div>
-      {helper && (
-        <div className="mt-3 flex items-start gap-2.5 rounded-[14px_20px_20px_14px] border border-[#151720]/[0.06] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-charcoal-500 shadow-sm">
-          <span className="mt-0.5 h-4 w-[3px] shrink-0 rounded-[1.5px] bg-charcoal/75" />
-          <div>{helper}</div>
-        </div>
-      )}
     </div>
   );
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { page } = useApp();
   const [open, setOpen] = useState(false);
+
   return (
-    <div className="flex min-h-full overflow-x-clip bg-[#F4F6FA]">
-      <aside className="no-print sticky top-0 hidden h-screen w-[232px] shrink-0 border-r border-[#151720]/[0.065] bg-[#EDF0F6] lg:block">
+    <div className="flex min-h-full overflow-x-clip bg-[#F7F5F2]">
+      <aside className="no-print sticky top-0 hidden h-screen w-[236px] shrink-0 border-r border-[#EAE4DC] bg-white lg:block">
         <Sidebar />
       </aside>
+
       {open && (
         <div className="no-print fixed inset-0 z-50 bg-charcoal/30 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)}>
-          <aside className="relative h-full w-[268px] bg-[#EDF0F6] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <aside className="relative h-full w-[268px] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <button className="icon-circle !h-8 !w-8 absolute right-3 top-3 z-10" onClick={() => setOpen(false)}>
               <X size={15} />
             </button>
@@ -581,11 +564,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </aside>
         </div>
       )}
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header onMenu={() => setOpen(true)} />
-        <main className="safe-bottom mx-auto w-full max-w-[1380px] flex-1 px-3.5 py-4 sm:px-6 sm:py-5 lg:px-7 lg:pb-8">{children}</main>
+        {page !== 'home' && <MisInnerChrome onMenu={() => setOpen(true)} />}
+        <main className="safe-bottom mx-auto w-full max-w-[1380px] flex-1 px-3.5 py-4 sm:px-6 sm:py-5 lg:px-7 lg:pb-8">
+          {children}
+        </main>
       </div>
-      <MobileBottomNav onOpenMore={() => setOpen(true)} />
+
+      <MobileBottomNav />
     </div>
   );
 }

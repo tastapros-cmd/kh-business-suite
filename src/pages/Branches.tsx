@@ -140,12 +140,12 @@ export default function Branches() {
         return (
           <Card
             key={d}
+            misBand
             className="mb-6"
-            tint="white"
             title={`${L(DIVISION_META[d].name)} — ${list.length} ${t('store')}`}
             action={
-              <button className="btn-soft !px-3.5 !py-1.5 text-xs" onClick={() => openCreate(d)}>
-                <Plus size={13} /> {t('addBranch')}
+              <button className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold text-white hover:bg-white/35" onClick={() => openCreate(d)}>
+                <Plus size={13} className="mr-1 inline" /> {t('addBranch')}
               </button>
             }
           >
@@ -231,7 +231,7 @@ export default function Branches() {
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? `${t('editBranch')} — ${editing.name[lang]}` : t('addBranch')} wide>
         <div className="space-y-4">
           {!editing && (
-            <div className="grid grid-cols-2 gap-2 rounded-full bg-cloud p-1">
+            <div className="grid grid-cols-2 gap-2">
               {(['icecream', 'juice'] as Division[]).map((d) => (
                 <button
                   key={d}
@@ -239,7 +239,7 @@ export default function Branches() {
                   onClick={() => setDiv(d)}
                   className={cx(
                     'rounded-full px-3 py-2 text-xs font-semibold transition',
-                    div === d ? 'bg-charcoal text-white' : 'text-charcoal-500',
+                    div === d ? 'pill-active' : 'pill-idle',
                   )}
                 >
                   {L(DIVISION_META[d].name)}

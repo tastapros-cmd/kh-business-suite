@@ -8,11 +8,13 @@ html, body, #root {
 }
 body {
   font-family: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
-  background: #F4F6FA;
-  color: #151720;
+  background: #F7F5F2;
+  color: #22272E;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .num, input[type='number'], table td, .recharts-text, .recharts-tooltip-wrapper {
   font-variant-numeric: tabular-nums;
@@ -29,98 +31,137 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 .safe-bottom {
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@layer components {
-  /* Neo-Soft Elevated Bento Card with crisp specular bevel & asymmetric architectural feel */
-  .bento {
-    @apply relative rounded-[26px] p-4 sm:p-6 transition-colors;
-  }
-  .bento-white {
-    @apply bento border border-[#151720]/[0.065] bg-white shadow-soft;
-  }
-
-  /* Recessed Neo-Soft Tray ("Sunken Well") */
-  .neo-well {
-    @apply rounded-[20px] border border-[#151720]/[0.045] bg-[#EEF0F6];
-    box-shadow: inset 0 2px 4px rgba(18, 22, 38, 0.055), inset 0 -1px 0 rgba(255, 255, 255, 0.88);
-  }
-
-  /* Tactile Raised Keycap (for segmented menu tabs, steppers, and switches) */
-  .neo-key {
-    @apply border border-[#151720]/[0.07] bg-white text-charcoal transition active:translate-y-[1px];
-    box-shadow: 0 2px 0 rgba(18, 22, 38, 0.055), 0 4px 10px -2px rgba(18, 22, 38, 0.05), inset 0 1px 0 #FFFFFF;
-  }
-
-  /* Stepped Architectural Folder-Shoulder Card */
-  .neo-folder {
-    border-radius: 26px 14px 26px 26px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 24px -12px rgba(18, 22, 38, 0.07);
-  }
-
-  /* Notched Ledger Ticket Divider */
-  .neo-ticket {
-    @apply relative overflow-hidden rounded-[24px] border border-[#151720]/[0.065] bg-white shadow-soft;
-  }
-
-  /* Segmented Pills & Tactile Controls — Zero Glow Dots */
-  .pill {
-    @apply inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition active:scale-[0.98];
-  }
-  .pill-active {
-    @apply neo-key font-bold text-charcoal;
-  }
-  .pill-idle {
-    @apply bg-transparent text-charcoal-500 hover:text-charcoal;
-  }
-
-  /* Crisp Squircle Variance Chips (Unslop: squared-pill geometry, matte contrast) */
-  .badge-up {
-    @apply inline-flex items-center rounded-[9px] border border-[#2E8555]/15 bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-bold text-[#1B6B3F] num;
-  }
-  .badge-lav {
-    @apply inline-flex items-center rounded-[9px] border border-[#6548E2]/15 bg-[#E6E1FB] px-2 py-0.5 text-[11px] font-bold text-[#4C32B8] num;
-  }
-  .badge-down {
-    @apply inline-flex items-center rounded-[9px] border border-[#C93636]/15 bg-[#FCEAEA] px-2 py-0.5 text-[11px] font-bold text-[#B92B2B] num;
-  }
-
-  .input {
-    @apply w-full rounded-[15px] border border-[#151720]/[0.085] bg-white px-3.5 py-2.5 sm:py-2 text-sm text-charcoal shadow-[inset_0_1px_2px_rgba(18,22,38,0.03)] outline-none transition focus:border-charcoal/45 focus:ring-2 focus:ring-charcoal/[0.05];
-  }
-  .label {
-    @apply mb-1.5 block text-xs font-semibold text-charcoal-500;
-  }
-
-  /* Tactile Neo-Soft Action Buttons */
-  .btn {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[14px] px-4 py-2 text-sm font-semibold transition active:translate-y-[1px] disabled:opacity-50 touch-manipulation;
-  }
-  .btn-dark {
-    @apply btn border border-black/20 bg-charcoal text-white shadow-[0_3px_10px_-2px_rgba(21,23,32,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-charcoal-700;
-  }
-  .btn-soft {
-    @apply btn neo-key hover:bg-[#FAFBFD];
-  }
-  .icon-circle {
-    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#151720]/[0.08] bg-white text-charcoal transition active:translate-y-[1px] hover:bg-[#FAFBFD] touch-manipulation;
-    box-shadow: 0 2px 0 rgba(18, 22, 38, 0.055), 0 4px 10px -2px rgba(18, 22, 38, 0.05), inset 0 1px 0 #FFFFFF;
-  }
-
-  .tbl { @apply w-full text-sm; }
-  .tbl th { @apply whitespace-nowrap border-b border-[#151720]/[0.06] px-3 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wide text-charcoal-500; }
-  .tbl td { @apply whitespace-nowrap border-b border-[#151720]/[0.045] px-3 py-3 align-middle; }
-  .tbl tr:last-child td { @apply border-b-0; }
-  .tbl tr:hover td { @apply bg-[#F4F6FA]/80; }
-  .m-row { @apply rounded-[18px] border border-[#151720]/[0.05] bg-[#F5F7FB] p-3.5 transition active:bg-cloud-200/70; }
+/* Warm Coral-Tangerine to Golden-Amber Hero Gradient matching Inspiration Center Phone */
+.mis-hero-gradient {
+  background: linear-gradient(135deg, #FF7954 0%, #F79736 52%, #F6C33D 100%);
 }
 
-::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-thumb { background: #DCDFE8; border-radius: 8px; }
+/* Active Pill Warm Gradient matching Inspiration Left/Right Phones */
+.mis-pill-gradient {
+  background: linear-gradient(135deg, #F4794B 0%, #F5A345 100%);
+  box-shadow: 0 3px 9px rgba(244, 121, 75, 0.28);
+}
+
+@layer components {
+  /* Elevated White MIS Card */
+  .bento {
+    @apply relative rounded-[18px] border border-[#EAE5DF] bg-white p-3.5 sm:p-5;
+    box-shadow: 0 3px 14px rgba(34, 39, 46, 0.05), 0 1px 2px rgba(34, 39, 46, 0.03);
+  }
+  .bento-white {
+    @apply bento;
+  }
+
+  /* Subtle Soft Container */
+  .neo-well {
+    @apply rounded-[16px] border border-[#EAE5DF] bg-[#FAF8F5];
+  }
+
+  /* Outlined Tactile Control */
+  .neo-key {
+    @apply border border-[#CFD5DC] bg-white text-charcoal transition active:scale-[0.99];
+    box-shadow: 0 1px 3px rgba(34, 39, 46, 0.04);
+  }
+
+  .neo-folder {
+    @apply rounded-[18px] border border-[#EFE7DF] bg-white;
+    box-shadow: 0 3px 14px rgba(34, 39, 46, 0.05);
+  }
+
+  .neo-ticket {
+    @apply relative overflow-hidden rounded-[18px] border border-[#F0DFD2] bg-white;
+    box-shadow: 0 3px 14px rgba(34, 39, 46, 0.05);
+  }
+
+  /* Outlined Pill Tabs matching Inspiration Image ("Fees | Admission | Staff | Student") */
+  .pill {
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98];
+  }
+  .pill-active {
+    @apply border border-transparent text-white font-bold;
+    background: linear-gradient(135deg, #F4794B 0%, #F5A345 100%);
+    box-shadow: 0 3px 9px rgba(244, 121, 75, 0.26);
+  }
+  .pill-idle {
+    @apply border border-[#C8CFD7] bg-white text-[#4A525D] hover:border-[#F4794B]/60 hover:text-charcoal;
+  }
+
+  /* Clean Status & Variance Badges */
+  .badge-up {
+    @apply inline-flex items-center whitespace-nowrap rounded-full bg-[#E7F6EE] px-2.5 py-0.5 text-[11px] font-bold text-[#1A6E4A] num;
+  }
+  .badge-lav {
+    @apply inline-flex items-center whitespace-nowrap rounded-full bg-[#FFF1E6] px-2.5 py-0.5 text-[11px] font-bold text-[#D96538] num;
+  }
+  .badge-down {
+    @apply inline-flex items-center whitespace-nowrap rounded-full bg-[#FDECEC] px-2.5 py-0.5 text-[11px] font-bold text-[#C43232] num;
+  }
+
+  /* Bordered MIS Input & Select matching Inspiration Floating-Border Inputs */
+  .input {
+    @apply w-full rounded-[11px] border border-[#AAB2BC] bg-white px-3 py-2 text-sm text-charcoal outline-none transition focus:border-[#F4794B] focus:ring-2 focus:ring-[#F4794B]/15;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold text-[#59616D];
+  }
+
+  /* Warm Coral-Orange & Outlined White Buttons matching Inspiration "Search" & Pill Buttons */
+  .btn {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[11px] px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 touch-manipulation;
+  }
+  .btn-dark {
+    @apply btn text-white font-bold;
+    background: linear-gradient(135deg, #F4794B 0%, #EE8D3A 100%);
+    box-shadow: 0 3px 10px rgba(244, 121, 75, 0.25);
+  }
+  .btn-dark:hover {
+    filter: brightness(0.97);
+  }
+  .btn-soft {
+    @apply btn border border-[#C8CFD7] bg-white text-[#353C47] hover:border-[#F4794B]/60 hover:bg-[#FFF9F5];
+  }
+  .icon-circle {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D4DAE1] bg-white text-charcoal transition active:scale-95 hover:border-[#F4794B] hover:text-[#F4794B] touch-manipulation;
+  }
+
+  /* Two-Tone MIS Table Styling matching Inspiration "Fee Status Collection Group" */
+  .tbl {
+    @apply w-full border-collapse text-xs sm:text-sm;
+  }
+  .tbl th {
+    @apply whitespace-nowrap bg-[#FCE4D8] px-2.5 sm:px-3.5 py-2.5 text-left text-[11px] sm:text-xs font-bold text-[#22272E] border-b border-[#F3CFC0];
+  }
+  .tbl td {
+    @apply border-b border-[#ECEFF3] px-2.5 sm:px-3.5 py-2.5 align-middle text-[#2C333D];
+  }
+  .tbl tr:last-child td {
+    @apply border-b-0;
+  }
+  .tbl tr:hover td {
+    @apply bg-[#FFF9F5];
+  }
+  .tbl tr.mis-total-row td {
+    @apply bg-[#FDE6DA] font-bold text-[#1D5FD6] border-t border-[#F4CBB8];
+  }
+  .tbl tr.mis-total-row td:first-child {
+    @apply text-[#22272E];
+  }
+
+  /* Mobile List Card with Warm Top Accent Strip */
+  .m-row {
+    @apply rounded-[14px] border border-[#ECE7E0] bg-white p-3 transition active:bg-[#FFF8F3];
+    box-shadow: 0 1px 4px rgba(34, 39, 46, 0.035);
+  }
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #DFD9D0; border-radius: 8px; }
 
 @media print {
   .no-print { display: none !important; }

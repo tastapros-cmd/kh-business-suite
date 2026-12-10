@@ -251,6 +251,7 @@ export default function Expenses() {
           </Card>
 
           <Card
+            misBand
             title={t('expenseLedger')}
             action={
               <>

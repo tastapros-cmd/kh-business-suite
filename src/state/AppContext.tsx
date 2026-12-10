@@ -29,7 +29,7 @@ import {
 } from '../lib/sync';
 
 const DATA_KEY = 'khbs:data:v2';
-const UI_KEY = 'khbs:ui:v2';
+const UI_KEY = 'khbs:ui:v3';
 const SYNC_KEY = 'khbs:sync:v1';
 
 export interface Persisted {
@@ -169,7 +169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return loaded;
   });
   const [ui, setUi] = useState<{ page: PageKey; filters: Filters }>(() =>
-    load(UI_KEY, { page: 'dashboard' as PageKey, filters: { division: 'all', store: 0, period: '30D', from: addDays(today, -29), to: today } as Filters }),
+    load(UI_KEY, { page: 'home' as PageKey, filters: { division: 'all', store: 0, period: '30D', from: addDays(today, -29), to: today } as Filters }),
   );
   const [syncConfig, setSyncCfgState] = useState<SyncConfig>(() =>
     load(SYNC_KEY, { room: 'kh-company-16', cloudUrl: '', cloudSecret: '' }),

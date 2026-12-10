@@ -665,12 +665,12 @@ export default function Auditor({ division }: { division: Division }) {
 
       {/* Branch-by-Branch Performance + Strategic Quadrant + Break-Even + Margin of Safety */}
       <Card
+        misBand
         className="mt-6"
-        tint="white"
         title={`${t('branchPerf')} & ${t('breakEven')} (${unitWord})`}
         action={
-          <button className="btn-soft !py-1.5 text-xs" onClick={exportBranchCsv}>
-            <Download size={14} /> CSV
+          <button className="btn-soft !min-h-[30px] !rounded-full !px-3 !py-1 text-xs" onClick={exportBranchCsv}>
+            <Download size={13} /> CSV
           </button>
         }
       >
@@ -753,8 +753,8 @@ export default function Auditor({ division }: { division: Division }) {
 
       {/* Accrual-Matched Daily / Monthly / Yearly P&L Table */}
       <Card
+        misBand
         className="mt-6"
-        tint="white"
         title={t('pnl')}
         subtitle={lang === 'km' ? 'គណនាតាមគណនេយ្យ Accrual ពិតប្រាកដ (ចំណាយប្រចាំខែ និងរំលស់តូបត្រូវបានបែងចែកតាមថ្ងៃប្រតិទិនពិតប្រាកដ)' : 'Accrual-matched P&L: monthly rent, wages, utilities & CapEx amortization pro-rated by exact calendar days'}
         action={
@@ -772,12 +772,12 @@ export default function Auditor({ division }: { division: Division }) {
                 { value: 'yearly', label: t('yearly') },
               ]}
             />
-            <button className="btn-soft !py-1.5 text-xs" onClick={exportPnlCsv}>
-              <Download size={14} /> CSV
+            <button className="btn-soft !min-h-[30px] !rounded-full !px-3 !py-1 text-xs" onClick={exportPnlCsv}>
+              <Download size={13} /> CSV
             </button>
           </>
         }
-        bodyClass="print-full"
+        bodyClass="print-full overflow-x-auto"
       >
         <table className="tbl">
           <thead>

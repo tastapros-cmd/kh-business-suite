@@ -6,6 +6,7 @@ export type L10n = { km: string; en: string };
 export type SpoilReason = 'expired' | 'damaged' | 'shrinkage' | 'overportion';
 export type PeriodKey = '7D' | '30D' | '3M' | '1Y' | 'custom';
 export type PageKey =
+  | 'home'
   | 'dashboard'
   | 'record-closing'
   | 'sales'

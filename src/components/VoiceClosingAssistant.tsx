@@ -338,61 +338,51 @@ export function VoiceClosingAssistant({ activeDivision, activeStore, onLiveParse
   };
 
   return (
-    <div className="relative mb-6">
-      <div className="relative overflow-hidden rounded-[26px_14px_26px_26px] border border-[#151720]/[0.075] bg-white p-4 shadow-soft sm:p-5">
-        {/* Subtle architectural contour arcs (zero blur, zero AI glow) */}
-        <svg className="pointer-events-none absolute right-0 top-0 h-32 w-56" viewBox="0 0 220 130" fill="none">
-          <path d="M128 0H220V38H164C151 38 144 31 138 18L128 0Z" fill="#EEF0F6" fillOpacity="0.7" />
-          <path d="M128 0L138 18C144 31 151 38 164 38H220" stroke="#151720" strokeOpacity="0.07" strokeWidth="1" />
-        </svg>
-
-        {/* Header Row */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-black/15 bg-charcoal text-white shadow-sm">
-              <AudioLines size={17} />
+    <div className="mb-4">
+      <div className="overflow-hidden rounded-[18px] border border-[#EED8C8] bg-white shadow-soft">
+        {/* Warm MIS Amber Header Band */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F5A345] px-4 py-2.5 text-white">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#F4794B]">
+              <AudioLines size={16} />
             </span>
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-charcoal">
-                  {lang === 'km' ? 'កត់ត្រារហ័សដោយសំឡេង ឬ Paste សារបុគ្គលិក' : 'Voice & Smart Text Closing Deck'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProviderDraft(aiCfg.provider);
-                    setKeyDraft(aiCfg.apiKey);
-                    setModelDraft(aiCfg.model);
-                    setBaseDraft(aiCfg.baseUrl);
-                    setKeyModalOpen(true);
-                  }}
-                  className={cx(
-                    'inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-0.5 text-[10.5px] font-bold transition',
-                    hasAiApi
-                      ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]'
-                      : 'neo-key text-charcoal hover:bg-[#FAFBFD]',
-                  )}
-                >
-                  <KeyRound size={11} />
-                  {hasAiApi
-                    ? lang === 'km'
-                      ? `API បានភ្ជាប់ (${aiCfg.provider === 'gemini' ? 'Gemini' : 'OpenAI'})`
-                      : `API Active (${aiCfg.provider === 'gemini' ? 'Gemini' : 'OpenAI'})`
-                    : lang === 'km'
-                      ? 'ភ្ជាប់ API Key'
-                      : 'Connect API Key'}
-                </button>
+              <div className="text-xs font-bold sm:text-sm">
+                {lang === 'km' ? 'និយាយសំឡេង ឬ Paste សារបុគ្គលិក (AI Auto-Record)' : 'AI Voice & Smart Text Closing'}
               </div>
-              <div className="text-[11px] text-charcoal-500">
+              <div className="text-[10.5px] text-white/90">
                 {lang === 'km'
-                  ? 'និយាយម្តងបាន ១ សាខា ឬច្រើនសាខា ទាំងលុយ $ និង ៛ — ប្រព័ន្ធនឹងគណនា ពិនិត្យកំហុស និងកត់ត្រាស្វ័យប្រវត្តិ'
-                  : 'Speak or paste 1 or multiple stores in $ and ៛ — auto-calculates, verifies math, and records'}
+                  ? 'គណនាលុយ $ និង ៛ ពិនិត្យកំហុស និងកត់ត្រាស្វ័យប្រវត្តិ'
+                  : 'Calculates $ & ៛, checks math & records automatically'}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <div className="neo-well inline-flex !rounded-[11px] p-0.5 text-[11px] font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              setProviderDraft(aiCfg.provider);
+              setKeyDraft(aiCfg.apiKey);
+              setModelDraft(aiCfg.model);
+              setBaseDraft(aiCfg.baseUrl);
+              setKeyModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#D96538] shadow-sm"
+          >
+            <KeyRound size={11} />
+            <span>
+              {hasAiApi
+                ? `${aiCfg.provider === 'gemini' ? 'Gemini' : 'OpenAI'} ✓`
+                : lang === 'km'
+                  ? 'ដាក់ API Key'
+                  : 'API Key'}
+            </span>
+          </button>
+        </div>
+
+        <div className="p-3.5 sm:p-4">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
               {([
                 ['km-KH', 'ខ្មែរ'],
                 ['en-US', 'EN'],
@@ -402,8 +392,8 @@ export function VoiceClosingAssistant({ activeDivision, activeStore, onLiveParse
                   type="button"
                   onClick={() => setVoiceLang(code)}
                   className={cx(
-                    'rounded-[8px] px-2.5 py-1 transition',
-                    voiceLang === code ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500',
+                    'rounded-full px-3 py-1 text-xs font-semibold transition',
+                    voiceLang === code ? 'pill-active' : 'pill-idle',
                   )}
                 >
                   {lbl}
@@ -411,206 +401,194 @@ export function VoiceClosingAssistant({ activeDivision, activeStore, onLiveParse
               ))}
             </div>
 
-            <label className="neo-key inline-flex cursor-pointer items-center gap-1.5 rounded-[11px] px-2.5 py-1 text-[11px] font-semibold text-charcoal">
-              <input type="checkbox" checked={autoRecord} onChange={(e) => setAutoRecord(e.target.checked)} className="accent-charcoal" />
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD5DC] bg-white px-3 py-1 text-xs font-semibold text-charcoal">
+              <input type="checkbox" checked={autoRecord} onChange={(e) => setAutoRecord(e.target.checked)} className="accent-[#F4794B]" />
               <span>{lang === 'km' ? 'កត់ស្វ័យប្រវត្តិ' : 'Auto-Save'}</span>
             </label>
           </div>
-        </div>
 
-        {/* Recessed Voice & Text Input Tray */}
-        <div className="neo-well relative z-10 mt-3.5 flex flex-col gap-2.5 p-2.5 sm:flex-row sm:items-stretch">
-          <button
-            type="button"
-            disabled={analyzing}
-            onClick={() => (recording ? stopVoiceCapture(true) : startVoiceCapture())}
-            className={cx(
-              'relative flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-[14px] px-4 py-3 text-xs font-bold transition active:translate-y-[1px] sm:w-44 sm:text-sm',
-              recording
-                ? 'border border-[#8F1D1D] bg-[#B92B2B] text-white shadow-sm'
-                : 'border border-black/20 bg-charcoal text-white shadow-[0_3px_10px_-2px_rgba(21,23,32,0.22),inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-charcoal-700',
-            )}
-          >
-            {recording ? (
-              <>
-                <Square size={14} fill="currentColor" />
-                <span>{lang === 'km' ? 'ឈប់ & កត់ត្រា' : 'Stop & Save'}</span>
-              </>
-            ) : (
-              <>
-                <Mic size={16} />
-                <span>{lang === 'km' ? 'ចុចនិយាយសំឡេង' : 'Tap to Speak'}</span>
-              </>
-            )}
-          </button>
-
-          <div className="relative flex-1">
-            <textarea
-              rows={2}
-              value={inputText}
-              onChange={(e) => {
-                setInputText(e.target.value);
-                if (aiResult) setAiResult(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && inputText.trim()) {
-                  e.preventDefault();
-                  runAiAnalysis({ text: inputText.trim() });
-                }
-              }}
-              placeholder={
-                lang === 'km'
-                  ? 'និយាយ ឬ Paste សាររាយការណ៍ពី Telegram ទីនេះ (ឧ. សាខាទី២ លក់បាន ១២៥កែវ លុយសុទ្ធ ១១៥$ KHQR ១៩៥$)...'
-                  : 'Speak or paste Telegram store report here (even multiple stores at once)...'
-              }
-              className="h-full w-full rounded-[14px] border border-[#151720]/[0.075] bg-white px-3.5 py-2.5 pr-9 text-base outline-none focus:border-charcoal/45 sm:text-xs"
-            />
-            {inputText && (
-              <button
-                type="button"
-                onClick={() => {
-                  setInputText('');
-                  setAiResult(null);
-                  setCountdown(null);
-                }}
-                className="absolute right-2.5 top-2.5 rounded-[8px] bg-[#EEF0F6] p-1 text-charcoal-500 hover:text-charcoal"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={analyzing || !inputText.trim() || recording}
-            onClick={() => runAiAnalysis({ text: inputText.trim() })}
-            className="btn-dark shrink-0 !rounded-[14px] !px-4 !py-3 text-xs font-bold"
-          >
-            {analyzing ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}
-            <span>{analyzing ? (lang === 'km' ? 'កំពុងវិភាគ...' : 'Analyzing...') : lang === 'km' ? 'វិភាគ & កត់ត្រា' : 'Analyze'}</span>
-          </button>
-        </div>
-
-        {/* 1-Tap Sample Prompts */}
-        {!inputText && !savedBanner && !analyzing && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="font-medium text-charcoal-500">{lang === 'km' ? 'គំរូសាកល្បង៖' : 'Sample:'}</span>
-            {SAMPLE_PROMPTS.map((sp, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => {
-                  const txt = lang === 'km' ? sp.km : sp.en;
-                  setInputText(txt);
-                  runAiAnalysis({ text: txt });
-                }}
-                className="neo-key inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 font-medium text-charcoal hover:bg-[#FAFBFD]"
-              >
-                <Volume2 size={11} className="text-charcoal-500" />
-                <span className="max-w-[235px] truncate">{lang === 'km' ? sp.km : sp.en}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {errorMsg && (
-          <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-[#C93636]/20 bg-[#FCEAEA] px-3.5 py-2.5 text-xs text-[#B92B2B]">
-            <AlertCircle size={15} className="mt-0.5 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {savedBanner && (
-          <div className="mt-3 flex items-center gap-2 rounded-[14px] border border-[#2E8555]/20 bg-[#E6F4EC] px-4 py-3 text-xs font-bold text-[#1B6B3F]">
-            <Check size={16} className="shrink-0" />
-            <span>{savedBanner}</span>
-          </div>
-        )}
-
-        {/* Structured Extraction Preview (Zero Sparkle / Pulse Clichés) */}
-        {aiResult && (
-          <div className="neo-well mt-3 space-y-2.5 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-[8px] border border-[#151720]/10 bg-white px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-charcoal">
-                  {aiResult.source === 'ai-api' ? 'GEMINI ENGINE' : 'RULE PARSER'}
-                </span>
-                <span className="font-semibold text-charcoal">{lang === 'km' ? aiResult.replyKm : aiResult.replyEn}</span>
-              </div>
-
-              {countdown !== null ? (
-                <div className="flex items-center gap-2">
-                  <span className="badge-up">
-                    {lang === 'km' ? `រក្សាទុកស្វ័យប្រវត្តិក្នុង ${countdown} វិនាទី` : `Auto-saving in ${countdown}s`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCountdown(null)}
-                    className="neo-key rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold text-charcoal"
-                  >
-                    {lang === 'km' ? 'ផ្អាកសិន' : 'Pause'}
-                  </button>
-                </div>
+          {/* Voice + Textarea + Coral Search/Analyze Button */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+            <button
+              type="button"
+              disabled={analyzing}
+              onClick={() => (recording ? stopVoiceCapture(true) : startVoiceCapture())}
+              className={cx(
+                'flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-[11px] px-4 py-2.5 text-xs font-bold text-white transition active:scale-[0.98] sm:w-40 sm:text-sm',
+                recording ? 'bg-[#C43232]' : 'btn-dark',
+              )}
+            >
+              {recording ? (
+                <>
+                  <Square size={14} fill="currentColor" />
+                  <span>{lang === 'km' ? 'ឈប់ & កត់ត្រា' : 'Stop & Save'}</span>
+                </>
               ) : (
-                aiResult.records.length > 0 && (
-                  <button type="button" onClick={() => commitSaveRecords(aiResult.records)} className="btn-dark !px-3.5 !py-1.5 text-xs">
-                    <Check size={14} />{' '}
-                    {lang === 'km'
-                      ? `រក្សាទុកទាំង ${aiResult.records.length} សាខាឥឡូវនេះ`
-                      : `Save ${aiResult.records.length} Record${aiResult.records.length > 1 ? 's' : ''} Now`}
-                  </button>
-                )
+                <>
+                  <Mic size={16} />
+                  <span>{lang === 'km' ? 'ចុចនិយាយ' : 'Speak'}</span>
+                </>
+              )}
+            </button>
+
+            <div className="relative flex-1">
+              <textarea
+                rows={2}
+                value={inputText}
+                onChange={(e) => {
+                  setInputText(e.target.value);
+                  if (aiResult) setAiResult(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && inputText.trim()) {
+                    e.preventDefault();
+                    runAiAnalysis({ text: inputText.trim() });
+                  }
+                }}
+                placeholder={
+                  lang === 'km'
+                    ? 'និយាយ ឬ Paste សារ Telegram ទីនេះ (ឧ. សាខាទី២ លក់បាន ១២៥កែវ លុយសុទ្ធ ១១៥$ KHQR ១៩៥$)...'
+                    : 'Speak or paste Telegram store report here...'
+                }
+                className="input h-full pr-8 text-base sm:text-xs"
+              />
+              {inputText && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputText('');
+                    setAiResult(null);
+                    setCountdown(null);
+                  }}
+                  className="absolute right-2 top-2 rounded-full bg-[#F5F2EE] p-1 text-charcoal-500 hover:text-charcoal"
+                >
+                  <X size={13} />
+                </button>
               )}
             </div>
 
-            {aiResult.records.map((r, idx) => {
-              const uWord = L(DIVISION_META[r.division].unitLabel);
-              const warn = lang === 'km' ? r.warningKm : r.warningEn;
-              return (
-                <div key={idx} className={cx('rounded-[14px] border p-3 text-xs', warn ? 'border-[#D96B45]/25 bg-peach' : 'border-[#151720]/[0.06] bg-white')}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="font-bold text-charcoal">
-                      {L(DIVISION_META[r.division].short)} / {branchName(r.division, r.store)} ({fmtDate(r.date, lang)})
-                    </div>
-                    <div className="num font-bold text-charcoal">
-                      {fmtInt(r.qty)} {uWord}
-                    </div>
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    <div>
-                      <div className="text-[10.5px] text-charcoal-500">Cash</div>
-                      <Money usd={r.cashUSD} size="xs" />
-                    </div>
-                    <div>
-                      <div className="text-[10.5px] text-charcoal-500">KHQR</div>
-                      <Money usd={r.khqrUSD} size="xs" />
-                    </div>
-                    <div>
-                      <div className="text-[10.5px] text-charcoal-500">{lang === 'km' ? 'សរុប' : 'Total'}</div>
-                      <Money usd={r.cashUSD + r.khqrUSD} size="xs" tone="auto" />
-                    </div>
-                  </div>
-                  {r.note && <div className="mt-1.5 text-[11px] text-charcoal-500">{r.note}</div>}
-                  {warn && (
-                    <div className="mt-2 flex items-center gap-1.5 rounded-[10px] border border-[#C93636]/15 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#B92B2B]">
-                      <AlertCircle size={13} className="shrink-0" />
-                      <span>{warn}</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            <button
+              type="button"
+              disabled={analyzing || !inputText.trim() || recording}
+              onClick={() => runAiAnalysis({ text: inputText.trim() })}
+              className="btn-dark shrink-0 !px-4 !py-2.5 text-xs"
+            >
+              {analyzing ? <Loader2 size={15} className="animate-spin" /> : <Send size={14} />}
+              <span>{analyzing ? (lang === 'km' ? 'កំពុងវិភាគ...' : 'Analyzing...') : lang === 'km' ? 'កត់ត្រា' : 'Record'}</span>
+            </button>
           </div>
-        )}
-      </div>
 
-      {/* Sculpted Bottom Chevron Apron Notch (creative Neo-Soft contour connecting Voice Deck to Manual Steps below) */}
-      <div className="pointer-events-none mx-auto -mt-[1px] flex justify-center">
-        <svg width="88" height="14" viewBox="0 0 88 14" fill="none">
-          <path d="M0 0C16 0 24 13 44 13C64 13 72 0 88 0H0Z" fill="#FFFFFF" />
-          <path d="M1 0.5C16.5 0.5 24.5 13 44 13C63.5 13 71.5 0.5 87 0.5" stroke="#151720" strokeOpacity="0.08" strokeWidth="1" />
-          <path d="M39 4.5L44 8.5L49 4.5" stroke="#151720" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+          {/* 1-Tap Sample Prompts */}
+          {!inputText && !savedBanner && !analyzing && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-semibold text-charcoal-500">{lang === 'km' ? 'គំរូ៖' : 'Sample:'}</span>
+              {SAMPLE_PROMPTS.map((sp, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    const txt = lang === 'km' ? sp.km : sp.en;
+                    setInputText(txt);
+                    runAiAnalysis({ text: txt });
+                  }}
+                  className="pill-idle inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 font-medium"
+                >
+                  <Volume2 size={11} className="shrink-0 text-[#F4794B]" />
+                  <span className="max-w-[220px] truncate">{lang === 'km' ? sp.km : sp.en}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {errorMsg && (
+            <div className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#C43232]/20 bg-[#FDECEC] px-3 py-2 text-xs text-[#C43232]">
+              <AlertCircle size={15} className="mt-0.5 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {savedBanner && (
+            <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-[#2E8B63]/20 bg-[#E7F6EE] px-3.5 py-2.5 text-xs font-bold text-[#1A6E4A]">
+              <Check size={16} className="shrink-0" />
+              <span>{savedBanner}</span>
+            </div>
+          )}
+
+          {aiResult && (
+            <div className="mt-3 space-y-2 rounded-[14px] border border-[#EAE5DF] bg-[#FAF8F5] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="rounded-full bg-[#FFF1E6] px-2.5 py-0.5 text-[10.5px] font-bold text-[#D96538]">
+                    {aiResult.source === 'ai-api' ? 'GEMINI' : 'PARSER'}
+                  </span>
+                  <span className="font-semibold text-charcoal">{lang === 'km' ? aiResult.replyKm : aiResult.replyEn}</span>
+                </div>
+
+                {countdown !== null ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="badge-up">
+                      {lang === 'km' ? `រក្សាទុកក្នុង ${countdown} វិនាទី` : `Saving in ${countdown}s`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCountdown(null)}
+                      className="pill-idle rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                    >
+                      {lang === 'km' ? 'ផ្អាក' : 'Pause'}
+                    </button>
+                  </div>
+                ) : (
+                  aiResult.records.length > 0 && (
+                    <button type="button" onClick={() => commitSaveRecords(aiResult.records)} className="btn-dark !min-h-[32px] !rounded-full !px-3.5 !py-1 text-xs">
+                      <Check size={13} />{' '}
+                      {lang === 'km'
+                        ? `រក្សាទុក (${aiResult.records.length})`
+                        : `Save (${aiResult.records.length})`}
+                    </button>
+                  )
+                )}
+              </div>
+
+              {aiResult.records.map((r, idx) => {
+                const uWord = L(DIVISION_META[r.division].unitLabel);
+                const warn = lang === 'km' ? r.warningKm : r.warningEn;
+                return (
+                  <div key={idx} className={cx('rounded-[12px] border p-3 text-xs', warn ? 'border-[#EA734A]/40 bg-[#FFF1EA]' : 'border-[#EAE5DF] bg-white')}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-charcoal">
+                        {L(DIVISION_META[r.division].short)} • {branchName(r.division, r.store)} ({fmtDate(r.date, lang)})
+                      </div>
+                      <div className="num font-bold text-[#E06335]">
+                        {fmtInt(r.qty)} {uWord}
+                      </div>
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      <div>
+                        <div className="text-[10.5px] text-charcoal-500">Cash</div>
+                        <Money usd={r.cashUSD} size="xs" />
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] text-charcoal-500">KHQR</div>
+                        <Money usd={r.khqrUSD} size="xs" />
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] text-charcoal-500">{lang === 'km' ? 'សរុប' : 'Total'}</div>
+                        <Money usd={r.cashUSD + r.khqrUSD} size="xs" tone="auto" />
+                      </div>
+                    </div>
+                    {r.note && <div className="mt-1.5 text-[11px] text-charcoal-500">{r.note}</div>}
+                    {warn && (
+                      <div className="mt-2 flex items-center gap-1.5 rounded-[10px] border border-[#C43232]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#C43232]">
+                        <AlertCircle size={13} className="shrink-0" />
+                        <span>{warn}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Simple Modal to Paste Gemini / OpenAI API Key */}

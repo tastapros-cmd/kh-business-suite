@@ -159,7 +159,7 @@ export default function Inventory() {
         subtitle={store ? branchName(div, store) : `${divBranches.length} ${t('store')}`}
       >
         {filters.division === 'all' && (
-          <div className="flex rounded-full bg-cloud p-1 text-xs font-semibold">
+          <div className="flex items-center gap-1.5 text-xs font-semibold">
             {(['icecream', 'juice'] as Division[]).map((d) => (
               <button
                 key={d}
@@ -168,7 +168,7 @@ export default function Inventory() {
                   setSpIng(ingsOf(d)[0].id);
                   if (d === 'icecream' && tab === 'prod') setTab('stock');
                 }}
-                className={cx('flex items-center gap-1.5 rounded-full px-3.5 py-1.5', div === d ? 'bg-charcoal text-white' : 'text-charcoal-500')}
+                className={cx('flex items-center gap-1.5 rounded-full px-3.5 py-1.5', div === d ? 'pill-active' : 'pill-idle')}
               >
                 {L(DIVISION_META[d].short)}
               </button>
@@ -207,7 +207,7 @@ export default function Inventory() {
       </div>
 
       {tab === 'stock' && (
-        <Card title={`${L(DIVISION_META[div].name)} — ${t('stockLedger')}`}>
+        <Card misBand title={`${L(DIVISION_META[div].name)} — ${t('stockLedger')}`}>
           {/* Mobile Stock Cards (< md) */}
           <div className="space-y-2.5 md:hidden">
             {stockRows.map((r) => (

@@ -106,7 +106,7 @@ export default function Settings() {
       >
         <div className="grid grid-cols-1 gap-4 rounded-2xl bg-white p-4 lg:grid-cols-2">
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2 rounded-full bg-cloud p-1">
+            <div className="grid grid-cols-2 gap-2">
               {([
                 ['gemini', 'Google Gemini (ណែនាំ)'],
                 ['openai', 'OpenAI / Compatible'],
@@ -120,7 +120,7 @@ export default function Settings() {
                   }}
                   className={cx(
                     'rounded-full py-2 text-xs font-semibold transition',
-                    aiProvider === p ? 'bg-charcoal text-white' : 'text-charcoal-500',
+                    aiProvider === p ? 'pill-active' : 'pill-idle',
                   )}
                 >
                   {label}
@@ -337,11 +337,11 @@ export default function Settings() {
                 onClick={() => setLang(code)}
                 className={cx(
                   'rounded-2xl border p-4 text-left transition',
-                  lang === code ? 'border-charcoal bg-charcoal text-white' : 'border-black/10 bg-white hover:bg-cloud',
+                  lang === code ? 'border-[#F4794B] bg-[#FFF4EC] text-charcoal' : 'border-[#E6E0D8] bg-white hover:bg-[#FAF8F5]',
                 )}
               >
-                <div className="font-bold">{label}</div>
-                <div className={cx('mt-1 text-xs', lang === code ? 'text-white/75' : 'text-charcoal-500')}>{sub}</div>
+                <div className={cx('font-bold', lang === code && 'text-[#E06335]')}>{label}</div>
+                <div className="mt-1 text-xs text-charcoal-500">{sub}</div>
               </button>
             ))}
           </div>

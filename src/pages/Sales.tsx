@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Download, Pencil, PlusCircle, Search, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { PageHeader } from '../components/Layout';
-import { Card, cx, KpiCard, Money, Pills } from '../components/ui';
+import { cx, EmptyResult, FloatingField, KpiCard, MisTableCard, Money, Pills } from '../components/ui';
 import { DIVISION_META } from '../data/catalog';
-import { addDays, daysInMonthNum, fmtDate, fmtDual, fmtInt, fmtMonthKey, fmtPct, monthName } from './salesDateHelpers';
+import { addDays, daysInMonthNum, fmtDate, fmtInt, fmtMonthKey, fmtPct, monthName } from './salesDateHelpers';
 import { downloadCSV, khr0, usd2 } from '../lib/csv';
 import { summarize } from '../lib/calc';
 import type { Division, Sale } from '../types';
@@ -27,7 +26,6 @@ export default function Sales() {
   const storeFilter = filters.store;
   const activeDivs: Division[] = divFilter === 'all' ? ['icecream', 'juice'] : [divFilter];
 
-  // Filter sales by global division + store + search text (BEFORE applying day/month/year slice)
   const baseSales = useMemo(() => {
     const s = q.trim().toLowerCase();
     return sales.filter((x) => {
@@ -49,7 +47,6 @@ export default function Sales() {
   );
   const dayTot = useMemo(() => summarize(daySales, [], []), [daySales]);
 
-  // Find branches that have NOT recorded closing on `selectedDate` yet
   const missingBranchesOnDay = useMemo(() => {
     if (q.trim()) return [];
     const recordedSet = new Set(daySales.map((s) => `${s.division}:${s.store}`));
@@ -60,7 +57,6 @@ export default function Sales() {
     );
   }, [daySales, activeDivs, branchesOf, storeFilter, q]);
 
-  // Quick day strip for the month of `selectedDate`
   const dayStrip = useMemo(() => {
     const [y, m] = selectedDate.slice(0, 7).split('-').map(Number);
     const dim = daysInMonthNum(y, m);
@@ -110,7 +106,7 @@ export default function Sales() {
     return [...map.values()].sort((a, b) => b.revenue - a.revenue);
   }, [monthSales]);
 
-  // 3. YEAR-BY-YEAR DATA (strictly ONE single year, broken down into 12 separate months!)
+  // 3. YEAR-BY-YEAR DATA
   const yearSales = useMemo(() => baseSales.filter((x) => Number(x.date.slice(0, 4)) === selectedYear), [baseSales, selectedYear]);
   const yearTot = useMemo(() => summarize(yearSales, [], []), [yearSales]);
 
@@ -118,34 +114,35 @@ export default function Sales() {
     return Array.from({ length: 12 }, (_, mIdx) => {
       const ym = `${selectedYear}-${String(mIdx + 1).padStart(2, '0')}`;
       const list = yearSales.filter((s) => s.date.slice(0, 7) === ym);
-      const sum = summarize(list, [], []);
       const uniqueDays = new Set(list.map((s) => s.date)).size;
-      return { ym, mIdx, uniqueDays, ...sum };
-    }).filter((r) => r.count > 0 || r.ym <= today.slice(0, 7));
-  }, [yearSales, selectedYear, today]);
+      const units = list.reduce((a, x) => a + x.qty, 0);
+      const cash = list.reduce((a, x) => a + x.cashUSD, 0);
+      const khqr = list.reduce((a, x) => a + x.khqrUSD, 0);
+      const revenue = list.reduce((a, x) => a + x.revenueUSD, 0);
+      return { ym, mIdx, uniqueDays, units, cash, khqr, revenue };
+    });
+  }, [yearSales, selectedYear]);
 
   const shiftMonth = (ym: string, delta: number) => {
     const [y, m] = ym.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
-    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    const dt = new Date(y, m - 1 + delta, 1);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
   };
 
-  const openEditRecord = (saleId: string) => {
-    setEditingSaleId(saleId);
+  const openEditRecord = (id: string) => {
+    setEditingSaleId(id);
     setPage('record-closing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const activeExportList: Sale[] = mode === 'day' ? daySales : mode === 'month' ? monthSales : yearSales;
-  const exportLabel = mode === 'day' ? selectedDate : mode === 'month' ? selectedYM : String(selectedYear);
-
+  const currentExportList: Sale[] = mode === 'day' ? daySales : mode === 'month' ? monthSales : yearSales;
   const exportCsv = () =>
     downloadCSV(
-      `sales-${exportLabel}`,
-      ['Date', 'Business Line', 'Store', 'Units Sold', 'Cash USD', 'Cash KHR', 'KHQR USD', 'KHQR KHR', 'Total USD', 'Total KHR', 'Note'],
-      activeExportList.map((r) => [
+      `sales-${mode}-${mode === 'day' ? selectedDate : mode === 'month' ? selectedYM : selectedYear}.csv`,
+      ['Date', 'Division', 'Branch', 'Units Sold', 'Cash USD', 'Cash KHR', 'KHQR USD', 'KHQR KHR', 'Total USD', 'Total KHR', 'Note'],
+      currentExportList.map((r) => [
         r.date,
-        DIVISION_META[r.division].name.km,
+        L(DIVISION_META[r.division].name),
         branchName(r.division, r.store),
         r.qty,
         usd2(r.cashUSD),
@@ -168,79 +165,159 @@ export default function Sales() {
 
   return (
     <div>
-      <PageHeader
-        title={t('salesLedger')}
-        period={false}
-        subtitle={activePeriodTitle}
-        helper={
-          lang === 'km'
-            ? 'ទិន្នន័យលក់ត្រូវបានបំបែកដាច់ពីគ្នាច្បាស់លាស់៖ អ្នកអាចពិនិត្យ "តាមថ្ងៃនីមួយៗ" (មិនលាយឡំថ្ងៃផ្សេង) ឬ "តាមខែនីមួយៗ" ឬ "តាមឆ្នាំនីមួយៗ" ដោយគ្រាន់តែចុចប្តូរខាងក្រោម។'
-            : 'Sales are cleanly separated—inspect one single day at a time (Day-by-Day), one single month at a time (Month-by-Month), or Month-by-Month inside a Year.'
-        }
-      >
-        <Pills
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'day', label: lang === 'km' ? '១. មើលតាមថ្ងៃនីមួយៗ' : '1. Day by Day' },
-            { value: 'month', label: lang === 'km' ? '២. មើលតាមខែនីមួយៗ' : '2. Month by Month' },
-            { value: 'year', label: lang === 'km' ? '៣. មើលតាមឆ្នាំនីមួយៗ' : '3. Year by Year' },
-          ]}
-        />
-        <button
-          className="btn-dark !py-1.5 text-xs"
-          onClick={() => {
-            setEditingSaleId(null);
-            setPage('record-closing');
-          }}
-        >
-          <PlusCircle size={14} /> {t('goToRecordBtn')}
-        </button>
-      </PageHeader>
+      {/* ==================== MIS WHITE FILTER & SUB-TAB CARD (Left & Right Phone Concept) ==================== */}
+      <div className="mb-4 rounded-[18px] border border-[#EAE5DF] bg-white p-3.5 shadow-soft sm:p-4">
+        {/* Outlined Pill Sub-Tabs: Day / Month / Year */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Pills
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'day', label: lang === 'km' ? 'មើលតាមថ្ងៃ' : 'By Day' },
+              { value: 'month', label: lang === 'km' ? 'មើលតាមខែ' : 'By Month' },
+              { value: 'year', label: lang === 'km' ? 'មើលតាមឆ្នាំ' : 'By Year' },
+            ]}
+          />
 
-      {/* ==================== NAVIGATOR BAR FOR DAY / MONTH / YEAR ==================== */}
-      {mode === 'day' && (
-        <div className="neo-well mb-5 p-3.5 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-              className="btn-soft !px-3.5 !py-1.5 text-xs"
-            >
-              <ChevronLeft size={15} /> {lang === 'km' ? 'ថ្ងៃមុន' : 'Prev Day'}
+          <div className="flex items-center gap-1.5">
+            <button className="btn-soft !min-h-[34px] !rounded-full !px-3 !py-1 text-xs" onClick={exportCsv}>
+              <Download size={13} /> <span>CSV</span>
             </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-bold text-charcoal sm:text-base">{fmtDate(selectedDate, lang)}</span>
-              <input
-                type="date"
-                className="input !w-auto !py-1 text-xs font-semibold"
-                value={selectedDate}
-                onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              />
-              {selectedDate !== today && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDate(today)}
-                  className="rounded-[10px] bg-charcoal px-3 py-1 text-xs font-semibold text-white"
-                >
-                  {lang === 'km' ? 'ថ្ងៃនេះ' : 'Today'}
-                </button>
-              )}
-            </div>
-
             <button
-              type="button"
-              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-              disabled={selectedDate >= today}
-              className="btn-soft !px-3.5 !py-1.5 text-xs"
+              className="btn-dark !min-h-[34px] !rounded-full !px-3.5 !py-1 text-xs"
+              onClick={() => {
+                setEditingSaleId(null);
+                setPage('record-closing');
+              }}
             >
-              {lang === 'km' ? 'ថ្ងៃបន្ទាប់' : 'Next Day'} <ChevronRight size={15} />
+              <PlusCircle size={13} /> <span>{lang === 'km' ? 'កត់ថ្មី' : 'Record'}</span>
             </button>
           </div>
+        </div>
 
-          {/* Quick Day-of-Month Tactile Keycap Strip */}
-          <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {/* Floating-Border Selector + Search Button matching "Select Type" + "Search" in Inspiration Image */}
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-end">
+          {mode === 'day' && (
+            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសថ្ងៃ' : 'Select Date'} className="flex-1">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+                  aria-label="Previous Day"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <input
+                  type="date"
+                  className="input flex-1 text-xs font-bold"
+                  value={selectedDate}
+                  onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+                  disabled={selectedDate >= today}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+                  aria-label="Next Day"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </FloatingField>
+          )}
+
+          {mode === 'month' && (
+            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសខែ' : 'Select Month'} className="flex-1">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedYM(shiftMonth(selectedYM, -1))}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="input flex flex-1 items-center justify-center text-xs font-bold">
+                  {fmtMonthKey(selectedYM, lang)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedYM(shiftMonth(selectedYM, 1))}
+                  disabled={selectedYM >= today.slice(0, 7)}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </FloatingField>
+          )}
+
+          {mode === 'year' && (
+            <FloatingField label={lang === 'km' ? 'ជ្រើសរើសឆ្នាំ' : 'Select Year'} className="flex-1">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedYear((y) => y - 1)}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px]"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="input num flex flex-1 items-center justify-center text-sm font-bold">
+                  {selectedYear}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedYear((y) => y + 1)}
+                  disabled={selectedYear >= Number(today.slice(0, 4))}
+                  className="icon-circle !h-[38px] !w-[38px] !rounded-[10px] disabled:opacity-40"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </FloatingField>
+          )}
+
+          <div className="flex items-end gap-2 sm:w-64">
+            <FloatingField label={t('search')} className="flex-1">
+              <input
+                className="input text-xs"
+                placeholder={lang === 'km' ? 'ឈ្មោះសាខា ឬចំណាំ...' : 'Store or note...'}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </FloatingField>
+            <button
+              type="button"
+              onClick={() => {
+                if (mode === 'day') setSelectedDate(today);
+                if (mode === 'month') setSelectedYM(today.slice(0, 7));
+                if (mode === 'year') setSelectedYear(Number(today.slice(0, 4)));
+                setQ('');
+              }}
+              className="btn-dark !h-[38px] !min-h-[38px] shrink-0 !px-3.5 text-xs"
+            >
+              <Search size={13} />
+              <span>{lang === 'km' ? 'ថ្ងៃនេះ' : 'Today'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Date Indicator Row matching "📅 From: 25/07/2025   📅 To: 25/07/2025" in Right Phone */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F2ECE5] pt-2.5 text-xs font-semibold text-charcoal">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar size={13} className="text-[#E8753E]" />
+            <span>
+              {lang === 'km' ? 'កាលបរិច្ឆេទ៖' : 'Period:'} <b className="num">{activePeriodTitle}</b>
+            </span>
+          </span>
+          <span className="num text-charcoal-500">
+            {fmtInt(activeTot.units)} {lang === 'km' ? 'ឯកតា' : 'units'}
+          </span>
+        </div>
+
+        {/* Quick Day Strip (Day Mode) or 12-Month Pill Strip (Month Mode) */}
+        {mode === 'day' && (
+          <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {dayStrip.map((d) => {
               const active = d.iso === selectedDate;
               const future = d.iso > today;
@@ -251,60 +328,25 @@ export default function Sales() {
                   disabled={future}
                   onClick={() => setSelectedDate(d.iso)}
                   className={cx(
-                    'num flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-[10px] text-xs font-semibold transition',
+                    'num flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition',
                     active
-                      ? 'bg-charcoal font-bold text-white shadow-sm'
+                      ? 'pill-active'
                       : future
                         ? 'opacity-30'
                         : d.hasData
-                          ? 'neo-key text-charcoal hover:bg-mint'
-                          : 'text-charcoal-500 hover:bg-white/60',
+                          ? 'border border-[#CBD1D8] bg-white text-charcoal hover:border-[#F4794B]'
+                          : 'text-charcoal-500 hover:bg-[#FAF6F2]',
                   )}
                 >
-                  <span>{d.day}</span>
+                  {d.day}
                 </button>
               );
             })}
           </div>
-        </div>
-      )}
+        )}
 
-      {mode === 'month' && (
-        <div className="mb-5 rounded-[24px] bg-cloud p-3.5 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setSelectedYM(shiftMonth(selectedYM, -1))}
-              className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
-            >
-              <ChevronLeft size={15} /> {lang === 'km' ? 'ខែមុន' : 'Prev Month'}
-            </button>
-
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-charcoal">{fmtMonthKey(selectedYM, lang)}</span>
-              {selectedYM !== today.slice(0, 7) && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedYM(today.slice(0, 7))}
-                  className="rounded-full bg-charcoal px-3 py-1 text-xs font-semibold text-white"
-                >
-                  {lang === 'km' ? 'ខែនេះ' : 'This Month'}
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSelectedYM(shiftMonth(selectedYM, 1))}
-              disabled={selectedYM >= today.slice(0, 7)}
-              className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
-            >
-              {lang === 'km' ? 'ខែបន្ទាប់' : 'Next Month'} <ChevronRight size={15} />
-            </button>
-          </div>
-
-          {/* 12 Month Quick Pills for the selected year */}
-          <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-12">
+        {mode === 'month' && (
+          <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {Array.from({ length: 12 }, (_, mIdx) => {
               const ym = `${selectedYM.slice(0, 4)}-${String(mIdx + 1).padStart(2, '0')}`;
               const active = ym === selectedYM;
@@ -314,8 +356,8 @@ export default function Sales() {
                   type="button"
                   onClick={() => setSelectedYM(ym)}
                   className={cx(
-                    'rounded-full px-2 py-1.5 text-xs font-semibold transition',
-                    active ? 'bg-charcoal text-white' : 'bg-white text-charcoal-500 hover:text-charcoal',
+                    'shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition',
+                    active ? 'pill-active' : 'pill-idle',
                   )}
                 >
                   {monthName(mIdx, lang)}
@@ -323,180 +365,143 @@ export default function Sales() {
               );
             })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {mode === 'year' && (
-        <div className="mb-5 flex items-center justify-between rounded-[24px] bg-cloud px-4 py-3.5">
-          <button
-            type="button"
-            onClick={() => setSelectedYear((y) => y - 1)}
-            className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
-          >
-            <ChevronLeft size={15} /> {selectedYear - 1}
-          </button>
-          <div className="num text-lg font-bold text-charcoal">
-            {lang === 'km' ? `ទិន្នន័យប្រចាំឆ្នាំ ${selectedYear}` : `Year ${selectedYear}`}
-          </div>
-          <button
-            type="button"
-            onClick={() => setSelectedYear((y) => y + 1)}
-            disabled={selectedYear >= Number(today.slice(0, 4))}
-            className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
-          >
-            {selectedYear + 1} <ChevronRight size={15} />
-          </button>
-        </div>
-      )}
-
-      {/* ==================== SUMMARY CARDS FOR THE SELECTED SINGLE DAY / SINGLE MONTH / SINGLE YEAR ==================== */}
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* ==================== 2x2 MOBILE-SAFE SUMMARY KPI CARDS ==================== */}
+      <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <KpiCard tint="lavender" label={t('units')} value={fmtInt(activeTot.units)} footer={activePeriodTitle} />
         <KpiCard
-          tint="lavender"
-          label={`${t('units')} (${activePeriodTitle})`}
-          value={fmtInt(activeTot.units)}
-        />
-        <KpiCard
-          tint="cloud"
+          tint="white"
           label={t('cash')}
           usd={activeTot.cash}
           footer={fmtPct(activeTot.revenue ? (activeTot.cash / activeTot.revenue) * 100 : 0)}
         />
         <KpiCard
-          tint="cloud"
+          tint="white"
           label={t('khqr')}
           usd={activeTot.khqr}
           footer={fmtPct(activeTot.revenue ? (activeTot.khqr / activeTot.revenue) * 100 : 0)}
         />
-        <KpiCard
-          tint="mint"
-          label={`${t('totalMoneyGot')}`}
-          usd={activeTot.revenue}
-        />
+        <KpiCard tint="mint" label={t('totalMoneyGot')} usd={activeTot.revenue} />
       </div>
 
-      {/* ==================== MODE 1: SINGLE DAY VIEW ==================== */}
+      {/* ==================== MODE 1: SINGLE DAY TWO-TONE MIS TABLE ==================== */}
       {mode === 'day' && (
-        <Card
-          title={
-            lang === 'km'
-              ? `បញ្ជីលក់តាមសាខាសម្រាប់ថ្ងៃទី ${fmtDate(selectedDate, lang)} (${daySales.length} សាខាបានកត់ត្រា)`
-              : `Store Closings on ${fmtDate(selectedDate, lang)} (${daySales.length} recorded)`
-          }
-          action={
-            <>
-              <input className="input !w-40 sm:!w-52 !rounded-full !py-1.5 text-xs" placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)} />
-              <button className="btn-soft !py-1.5 text-xs" onClick={exportCsv}>
-                <Download size={14} /> <span className="hidden sm:inline">{t('exportCsv')}</span>
-              </button>
-            </>
-          }
-        >
+        <>
           {daySales.length === 0 ? (
-            <div className="rounded-2xl bg-cloud p-6 text-center text-sm text-charcoal-500">
-              {lang === 'km' ? 'មិនទាន់មានទិន្នន័យកត់ត្រាសម្រាប់ថ្ងៃនេះនៅឡើយទេ។' : 'No sales recorded for this exact day yet.'}
-            </div>
+            <EmptyResult
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSaleId(null);
+                    setPage('record-closing');
+                  }}
+                  className="btn-dark !min-h-[36px] !rounded-full !px-4 !py-1.5 text-xs"
+                >
+                  <PlusCircle size={14} /> {lang === 'km' ? 'កត់ត្រាការលក់ថ្ងៃនេះ' : 'Record Sale for This Day'}
+                </button>
+              }
+            />
           ) : (
-            <>
-              {/* Mobile Cards */}
-              <div className="space-y-2.5 md:hidden">
-                {daySales.map((r) => (
-                  <div key={r.id} className={cx('m-row', !r.seed && '!bg-mint')}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2 text-sm font-bold text-charcoal">
-                          <span className={cx('h-3.5 w-[3px] rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
-                          <span>{branchName(r.division, r.store)}</span>
-                        </div>
-                        <div className="num mt-0.5 text-xs font-semibold text-charcoal-500">
-                          {L(DIVISION_META[r.division].short)} • {fmtInt(r.qty)} {L(DIVISION_META[r.division].unitLabel)}
-                        </div>
-                      </div>
-                      <Money usd={r.revenueUSD} size="sm" align="right" tone="auto" />
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.05] pt-2 text-[11px] text-charcoal-500">
-                      <div className="num space-x-2">
-                        <span>Cash: <b className="text-charcoal">{fmtDual(r.cashUSD, rate)}</b></span>
-                        <span>•</span>
-                        <span>KHQR: <b className="text-charcoal">{fmtDual(r.khqrUSD, rate)}</b></span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button className="icon-circle !h-7 !w-7" onClick={() => openEditRecord(r.id)}>
-                          <Pencil size={12} />
-                        </button>
-                        <button
-                          className="icon-circle !h-7 !w-7 hover:!bg-red-50 hover:!text-red-600"
-                          onClick={() => confirm(t('confirmDelete')) && remove('sales', r.id)}
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    </div>
-                    {r.note && <div className="mt-1.5 text-xs text-charcoal-500">“{r.note}”</div>}
-                  </div>
-                ))}
-              </div>
-
-              {/* Desktop Table */}
-              <div className="hidden md:block">
+            <MisTableCard
+              title={lang === 'km' ? 'របាយការណ៍ប្រមូលលុយលក់ប្រចាំថ្ងៃតាមសាខា' : 'Daily Branch Sales Collection Group'}
+              groupTitle={`${fmtDate(selectedDate, lang)} • ${daySales.length} ${lang === 'km' ? 'សាខាបានកត់ត្រា' : 'Stores Reported'}`}
+            >
+              <div className="overflow-x-auto">
                 <table className="tbl">
                   <thead>
                     <tr>
-                      <th>{t('division')}</th>
                       <th>{t('store')}</th>
                       <th className="!text-right">{t('units')}</th>
                       <th className="!text-right">{t('cash')}</th>
                       <th className="!text-right">{t('khqr')}</th>
                       <th className="!text-right">{t('totalMoneyGot')}</th>
-                      <th>{t('note')}</th>
-                      <th className="!text-right"></th>
+                      <th className="no-print !text-right"></th>
                     </tr>
                   </thead>
                   <tbody>
                     {daySales.map((r) => (
-                      <tr key={r.id} className={cx(!r.seed && 'bg-mint/40')}>
+                      <tr key={r.id}>
                         <td>
-                          <span className={cx('inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-0.5 text-xs font-semibold', DIVISION_META[r.division].tint)}>
-                            <span className={cx('h-3 w-[3px] rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                          <div className="font-bold text-charcoal">{branchName(r.division, r.store)}</div>
+                          <div className="text-[10.5px] text-charcoal-500">
                             {L(DIVISION_META[r.division].short)}
-                          </span>
+                            {r.note ? ` • ${r.note}` : ''}
+                          </div>
                         </td>
-                        <td className="font-semibold text-charcoal">{branchName(r.division, r.store)}</td>
-                        <td className="num text-right font-bold">
-                          {fmtInt(r.qty)} <span className="text-[11px] font-normal text-charcoal-500">{L(DIVISION_META[r.division].unitLabel)}</span>
+                        <td className="num whitespace-nowrap text-right font-bold">
+                          {fmtInt(r.qty)}{' '}
+                          <span className="text-[10.5px] font-normal text-charcoal-500">{L(DIVISION_META[r.division].unitLabel)}</span>
                         </td>
-                        <td><Money usd={r.cashUSD} size="xs" align="right" /></td>
-                        <td><Money usd={r.khqrUSD} size="xs" align="right" /></td>
-                        <td><Money usd={r.revenueUSD} size="sm" align="right" tone="auto" /></td>
-                        <td className="max-w-[170px] truncate text-xs text-charcoal-500">{r.note ?? '—'}</td>
                         <td>
-                          <div className="no-print flex items-center justify-end gap-1">
-                            <button className="rounded-lg p-1.5 text-charcoal-500 hover:bg-cloud hover:text-charcoal" onClick={() => openEditRecord(r.id)}>
+                          <Money usd={r.cashUSD} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={r.khqrUSD} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={r.revenueUSD} size="xs" align="right" tone="auto" />
+                        </td>
+                        <td className="no-print">
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              className="rounded-lg p-1.5 text-charcoal-500 hover:bg-[#FFF3EB] hover:text-[#E8753E]"
+                              onClick={() => openEditRecord(r.id)}
+                            >
                               <Pencil size={13} />
                             </button>
                             <button
                               className="rounded-lg p-1.5 text-charcoal-500 hover:bg-red-50 hover:text-red-600"
                               onClick={() => confirm(t('confirmDelete')) && remove('sales', r.id)}
                             >
-                              <Trash2 size={14} />
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         </td>
                       </tr>
                     ))}
+
+                    <tr className="mis-total-row">
+                      <td>{lang === 'km' ? 'សរុបថ្ងៃនេះ' : 'Total'}</td>
+                      <td className="num text-right">{fmtInt(dayTot.units)}</td>
+                      <td>
+                        <Money usd={dayTot.cash} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={dayTot.khqr} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={dayTot.revenue} size="xs" align="right" />
+                      </td>
+                      <td className="no-print"></td>
+                    </tr>
+                    <tr className="bg-white font-bold">
+                      <td className="text-xs text-charcoal">{lang === 'km' ? 'ចំនួនសាខា' : 'Store Count'}</td>
+                      <td className="num text-right text-xs text-charcoal">{daySales.length}</td>
+                      <td colSpan={4} className="num text-right text-xs text-charcoal-500">
+                        {missingBranchesOnDay.length > 0
+                          ? lang === 'km'
+                            ? `នៅសល់ ${missingBranchesOnDay.length} សាខាមិនទាន់កត់`
+                            : `${missingBranchesOnDay.length} pending`
+                          : lang === 'km'
+                            ? 'កត់គ្រប់សាខាទាំងអស់'
+                            : 'All stores reported'}
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
-            </>
+            </MisTableCard>
           )}
 
-          {/* Missing stores reminder for this specific day */}
           {missingBranchesOnDay.length > 0 && (
-            <div className="mt-4 rounded-2xl bg-peach/50 p-3.5">
+            <div className="mt-3.5 rounded-[16px] border border-[#F5D6BE] bg-[#FFF6EE] p-3.5">
               <div className="text-xs font-bold text-charcoal">
                 {lang === 'km'
-                  ? `សាខាដែលមិនទាន់បានកត់ត្រាការលក់សម្រាប់ថ្ងៃទី ${fmtDate(selectedDate, lang)} (${missingBranchesOnDay.length})៖`
-                  : `Stores not yet recorded on ${fmtDate(selectedDate, lang)} (${missingBranchesOnDay.length}):`}
+                  ? `សាខាមិនទាន់កត់ត្រាសម្រាប់ថ្ងៃទី ${fmtDate(selectedDate, lang)} (${missingBranchesOnDay.length})៖`
+                  : `Pending stores on ${fmtDate(selectedDate, lang)} (${missingBranchesOnDay.length}):`}
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {missingBranchesOnDay.map(({ division, branch }) => (
@@ -507,9 +512,9 @@ export default function Sales() {
                       setEditingSaleId(null);
                       setPage('record-closing');
                     }}
-                    className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-charcoal hover:bg-mint"
+                    className="pill-idle inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
                   >
-                    <PlusCircle size={12} />
+                    <PlusCircle size={12} className="text-[#F4794B]" />
                     <span>
                       {L(DIVISION_META[division].short)} • {branch.name[lang] || branch.name.km}
                     </span>
@@ -518,185 +523,160 @@ export default function Sales() {
               </div>
             </div>
           )}
-        </Card>
+        </>
       )}
 
-      {/* ==================== MODE 2: SINGLE MONTH VIEW (DAY-BY-DAY OR STORE-BY-STORE INSIDE THAT MONTH) ==================== */}
+      {/* ==================== MODE 2: SINGLE MONTH TWO-TONE MIS TABLE ==================== */}
       {mode === 'month' && (
-        <Card
-          title={`${fmtMonthKey(selectedYM, lang)}`}
-          subtitle={
-            lang === 'km'
-              ? 'ចុចលើថ្ងៃណាមួយ ដើម្បីចូលមើលបញ្ជីលម្អិតគ្រប់សាខាក្នុងថ្ងៃនោះភ្លាមៗ'
-              : 'Click any single day row to inspect every store closing on that date'
-          }
-          action={
-            <>
-              <Pills
-                size="sm"
-                value={monthSubTab}
-                onChange={setMonthSubTab}
-                options={[
-                  { value: 'by-day', label: lang === 'km' ? 'បំបែកតាមថ្ងៃនីមួយៗ' : 'Each Day in Month' },
-                  { value: 'by-store', label: lang === 'km' ? 'សរុបតាមសាខាក្នុងខែនេះ' : 'Each Store in Month' },
-                ]}
-              />
-              <button className="btn-soft !py-1.5 text-xs" onClick={exportCsv}>
-                <Download size={14} /> <span className="hidden sm:inline">{t('exportCsv')}</span>
-              </button>
-            </>
-          }
-        >
-          {monthSubTab === 'by-day' ? (
-            monthDailyRows.length === 0 ? (
-              <div className="rounded-2xl bg-cloud p-6 text-center text-sm text-charcoal-500">
-                {lang === 'km' ? 'មិនមានទិន្នន័យលក់ក្នុងខែនេះទេ។' : 'No sales recorded in this month.'}
-              </div>
-            ) : (
-              <>
-                <div className="space-y-2.5 md:hidden">
-                  {monthDailyRows.map((d) => (
-                    <button
-                      key={d.date}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDate(d.date);
-                        setMode('day');
-                      }}
-                      className="m-row flex w-full items-center justify-between text-left"
-                    >
-                      <div>
-                        <div className="text-sm font-bold text-charcoal">{fmtDate(d.date, lang)}</div>
-                        <div className="num text-[11px] text-charcoal-500">
-                          {d.storesCount} {t('store')} • {fmtInt(d.units)} {lang === 'km' ? 'កែវ/ដប' : 'units'}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Money usd={d.revenue} size="sm" align="right" tone="auto" />
-                        <ChevronRight size={16} className="text-charcoal-500" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="hidden md:block">
-                  <table className="tbl">
-                    <thead>
-                      <tr>
-                        <th>{t('date')}</th>
-                        <th className="!text-right">{lang === 'km' ? 'ចំនួនសាខាបានកត់ត្រា' : 'Stores Reported'}</th>
-                        <th className="!text-right">{t('units')}</th>
-                        <th className="!text-right">{t('cash')}</th>
-                        <th className="!text-right">{t('khqr')}</th>
-                        <th className="!text-right">{t('totalMoneyGot')}</th>
-                        <th className="!text-right"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {monthDailyRows.map((d) => (
-                        <tr
-                          key={d.date}
-                          onClick={() => {
-                            setSelectedDate(d.date);
-                            setMode('day');
-                          }}
-                          className="cursor-pointer"
-                        >
-                          <td className="font-bold text-charcoal">{fmtDate(d.date, lang)}</td>
-                          <td className="num text-right text-xs text-charcoal-500">{d.storesCount} {t('store')}</td>
-                          <td className="num text-right font-bold">{fmtInt(d.units)}</td>
-                          <td><Money usd={d.cash} size="xs" align="right" /></td>
-                          <td><Money usd={d.khqr} size="xs" align="right" /></td>
-                          <td><Money usd={d.revenue} size="sm" align="right" tone="auto" /></td>
-                          <td className="text-right text-xs font-semibold text-charcoal-500">
-                            {lang === 'km' ? 'មើលថ្ងៃនេះ →' : 'Open Day →'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )
-          ) : (
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>{t('store')}</th>
-                  <th className="!text-right">{lang === 'km' ? 'ចំនួនថ្ងៃលក់' : 'Days'}</th>
-                  <th className="!text-right">{t('units')}</th>
-                  <th className="!text-right">{t('cash')}</th>
-                  <th className="!text-right">{t('khqr')}</th>
-                  <th className="!text-right">{t('totalMoneyGot')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {monthStoreRows.map((r) => (
-                  <tr key={`${r.division}-${r.store}`}>
-                    <td className="font-semibold">
-                      <span className={cx('mr-2 inline-block h-3.5 w-[3px] align-middle rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
-                      {branchName(r.division, r.store)}
-                    </td>
-                    <td className="num text-right text-xs text-charcoal-500">{r.daysReported}</td>
-                    <td className="num text-right font-bold">{fmtInt(r.units)}</td>
-                    <td><Money usd={r.cash} size="xs" align="right" /></td>
-                    <td><Money usd={r.khqr} size="xs" align="right" /></td>
-                    <td><Money usd={r.revenue} size="sm" align="right" tone="auto" /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
-      )}
-
-      {/* ==================== MODE 3: SINGLE YEAR VIEW (SEPARATED MONTH BY MONTH!) ==================== */}
-      {mode === 'year' && (
-        <Card
-          title={lang === 'km' ? `បំបែកតាមខែនីមួយៗក្នុងឆ្នាំ ${selectedYear}` : `Month-by-Month Sales in ${selectedYear}`}
-          subtitle={lang === 'km' ? 'ចុចលើខែណាមួយ ដើម្បីចូលមើលទិន្នន័យប្រចាំថ្ងៃក្នុងខែនោះ' : 'Click any month to drill into its daily breakdown'}
-          action={
-            <button className="btn-soft !py-1.5 text-xs" onClick={exportCsv}>
-              <Download size={14} /> {t('exportCsv')}
-            </button>
-          }
-        >
-          <div className="space-y-2.5 md:hidden">
-            {yearMonthRows.map((m) => (
-              <button
-                key={m.ym}
-                type="button"
-                onClick={() => {
-                  setSelectedYM(m.ym);
-                  setMode('month');
-                }}
-                className="m-row flex w-full items-center justify-between text-left"
-              >
-                <div>
-                  <div className="text-sm font-bold text-charcoal">{fmtMonthKey(m.ym, lang)}</div>
-                  <div className="num text-[11px] text-charcoal-500">
-                    {m.uniqueDays} {lang === 'km' ? 'ថ្ងៃ' : 'days'} • {fmtInt(m.units)} {lang === 'km' ? 'កែវ/ដប' : 'units'}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Money usd={m.revenue} size="sm" align="right" tone="auto" />
-                  <ChevronRight size={16} className="text-charcoal-500" />
-                </div>
-              </button>
-            ))}
+        <>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <Pills
+              size="sm"
+              value={monthSubTab}
+              onChange={setMonthSubTab}
+              options={[
+                { value: 'by-day', label: lang === 'km' ? 'បំបែកតាមថ្ងៃនីមួយៗ' : 'Each Day' },
+                { value: 'by-store', label: lang === 'km' ? 'សរុបតាមសាខា' : 'Each Store' },
+              ]}
+            />
           </div>
 
-          <div className="hidden md:block">
+          {monthSales.length === 0 ? (
+            <EmptyResult />
+          ) : monthSubTab === 'by-day' ? (
+            <MisTableCard
+              title={lang === 'km' ? 'របាយការណ៍លក់ប្រចាំខែ (បំបែកតាមថ្ងៃ)' : 'Monthly Sales Collection Group (Day-by-Day)'}
+              groupTitle={fmtMonthKey(selectedYM, lang)}
+            >
+              <div className="overflow-x-auto">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>{t('date')}</th>
+                      <th className="!text-right">{t('store')}</th>
+                      <th className="!text-right">{t('units')}</th>
+                      <th className="!text-right">{t('cash')}</th>
+                      <th className="!text-right">{t('khqr')}</th>
+                      <th className="!text-right">{t('totalMoneyGot')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthDailyRows.map((d) => (
+                      <tr
+                        key={d.date}
+                        onClick={() => {
+                          setSelectedDate(d.date);
+                          setMode('day');
+                        }}
+                        className="cursor-pointer"
+                      >
+                        <td className="whitespace-nowrap font-bold text-charcoal">{fmtDate(d.date, lang)}</td>
+                        <td className="num text-right text-xs text-charcoal-500">{d.storesCount}</td>
+                        <td className="num text-right font-bold">{fmtInt(d.units)}</td>
+                        <td>
+                          <Money usd={d.cash} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={d.khqr} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={d.revenue} size="xs" align="right" tone="auto" />
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="mis-total-row">
+                      <td>{lang === 'km' ? 'សរុបខែនេះ' : 'Month Total'}</td>
+                      <td className="num text-right">{monthDailyRows.length}d</td>
+                      <td className="num text-right">{fmtInt(monthTot.units)}</td>
+                      <td>
+                        <Money usd={monthTot.cash} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={monthTot.khqr} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={monthTot.revenue} size="xs" align="right" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </MisTableCard>
+          ) : (
+            <MisTableCard
+              title={lang === 'km' ? 'របាយការណ៍លក់ប្រចាំខែ (តាមសាខា)' : 'Monthly Sales Collection Group (By Store)'}
+              groupTitle={fmtMonthKey(selectedYM, lang)}
+            >
+              <div className="overflow-x-auto">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>{t('store')}</th>
+                      <th className="!text-right">{lang === 'km' ? 'ថ្ងៃលក់' : 'Days'}</th>
+                      <th className="!text-right">{t('units')}</th>
+                      <th className="!text-right">{t('cash')}</th>
+                      <th className="!text-right">{t('khqr')}</th>
+                      <th className="!text-right">{t('totalMoneyGot')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthStoreRows.map((r) => (
+                      <tr key={`${r.division}-${r.store}`}>
+                        <td>
+                          <div className="font-bold text-charcoal">{branchName(r.division, r.store)}</div>
+                          <div className="text-[10.5px] text-charcoal-500">{L(DIVISION_META[r.division].short)}</div>
+                        </td>
+                        <td className="num text-right text-xs text-charcoal-500">{r.daysReported}</td>
+                        <td className="num text-right font-bold">{fmtInt(r.units)}</td>
+                        <td>
+                          <Money usd={r.cash} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={r.khqr} size="xs" align="right" />
+                        </td>
+                        <td>
+                          <Money usd={r.revenue} size="xs" align="right" tone="auto" />
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="mis-total-row">
+                      <td>{lang === 'km' ? 'សរុបរួម' : 'Total'}</td>
+                      <td className="num text-right">{monthStoreRows.length}</td>
+                      <td className="num text-right">{fmtInt(monthTot.units)}</td>
+                      <td>
+                        <Money usd={monthTot.cash} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={monthTot.khqr} size="xs" align="right" />
+                      </td>
+                      <td>
+                        <Money usd={monthTot.revenue} size="xs" align="right" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </MisTableCard>
+          )}
+        </>
+      )}
+
+      {/* ==================== MODE 3: SINGLE YEAR TWO-TONE MIS TABLE ==================== */}
+      {mode === 'year' && (
+        <MisTableCard
+          title={lang === 'km' ? `របាយការណ៍លក់ប្រចាំឆ្នាំ ${selectedYear} (បំបែកតាមខែ)` : `Annual Sales Collection Group — ${selectedYear}`}
+          groupTitle={lang === 'km' ? 'ចុចលើខែណាមួយ ដើម្បីចូលមើលទិន្នន័យប្រចាំថ្ងៃ' : 'Tap any month row to inspect daily records'}
+        >
+          <div className="overflow-x-auto">
             <table className="tbl">
               <thead>
                 <tr>
                   <th>{lang === 'km' ? 'ខែ' : 'Month'}</th>
-                  <th className="!text-right">{lang === 'km' ? 'ចំនួនថ្ងៃបានលក់' : 'Active Days'}</th>
+                  <th className="!text-right">{lang === 'km' ? 'ថ្ងៃលក់' : 'Days'}</th>
                   <th className="!text-right">{t('units')}</th>
                   <th className="!text-right">{t('cash')}</th>
                   <th className="!text-right">{t('khqr')}</th>
                   <th className="!text-right">{t('totalMoneyGot')}</th>
-                  <th className="!text-right"></th>
                 </tr>
               </thead>
               <tbody>
@@ -709,21 +689,38 @@ export default function Sales() {
                     }}
                     className="cursor-pointer"
                   >
-                    <td className="font-bold text-charcoal">{fmtMonthKey(m.ym, lang)}</td>
+                    <td className="whitespace-nowrap font-bold text-charcoal">{fmtMonthKey(m.ym, lang)}</td>
                     <td className="num text-right text-xs text-charcoal-500">{m.uniqueDays}</td>
                     <td className="num text-right font-bold">{fmtInt(m.units)}</td>
-                    <td><Money usd={m.cash} size="xs" align="right" /></td>
-                    <td><Money usd={m.khqr} size="xs" align="right" /></td>
-                    <td><Money usd={m.revenue} size="sm" align="right" tone="auto" /></td>
-                    <td className="text-right text-xs font-semibold text-charcoal-500">
-                      {lang === 'km' ? 'បើកមើលខែនេះ →' : 'Open Month →'}
+                    <td>
+                      <Money usd={m.cash} size="xs" align="right" />
+                    </td>
+                    <td>
+                      <Money usd={m.khqr} size="xs" align="right" />
+                    </td>
+                    <td>
+                      <Money usd={m.revenue} size="xs" align="right" tone="auto" />
                     </td>
                   </tr>
                 ))}
+                <tr className="mis-total-row">
+                  <td>{lang === 'km' ? `សរុបឆ្នាំ ${selectedYear}` : `Total ${selectedYear}`}</td>
+                  <td className="num text-right">12m</td>
+                  <td className="num text-right">{fmtInt(yearTot.units)}</td>
+                  <td>
+                    <Money usd={yearTot.cash} size="xs" align="right" />
+                  </td>
+                  <td>
+                    <Money usd={yearTot.khqr} size="xs" align="right" />
+                  </td>
+                  <td>
+                    <Money usd={yearTot.revenue} size="xs" align="right" />
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
-        </Card>
+        </MisTableCard>
       )}
     </div>
   );

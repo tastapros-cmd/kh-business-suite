@@ -13,18 +13,17 @@ import type { Currency, Division } from '../types';
 export function DivisionSelect({ value, onChange }: { value: Division; onChange: (d: Division) => void }) {
   const { L } = useApp();
   return (
-    <div className="neo-well grid grid-cols-2 gap-1.5 !rounded-[16px] p-1.5">
+    <div className="grid grid-cols-2 gap-2">
       {(['icecream', 'juice'] as Division[]).map((d) => (
         <button
           key={d}
           type="button"
           onClick={() => onChange(d)}
           className={cx(
-            'flex items-center justify-center gap-2 rounded-[12px] px-3 py-2.5 text-sm font-bold transition',
-            value === d ? 'neo-key text-charcoal' : 'text-charcoal-500 hover:text-charcoal',
+            'flex items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-bold transition sm:text-sm',
+            value === d ? 'pill-active' : 'pill-idle',
           )}
         >
-          <AccentBar division={d} />
           <span className="truncate">{L(DIVISION_META[d].name)}</span>
         </button>
       ))}
@@ -240,12 +239,12 @@ export default function RecordClosing() {
 
       {/* Simple 3-Step Manual Entry Card */}
       <Card
-        tint="white"
-        title={lang === 'km' ? 'ឬបំពេញដោយដៃតាម ៣ ជំហានងាយៗ' : 'Or Fill In 3 Easy Steps'}
+        misBand
+        title={lang === 'km' ? 'បំពេញដោយដៃតាម ៣ ជំហានងាយៗ' : 'Fill In 3 Easy Steps'}
         action={
           editing && (
             <button
-              className="btn-soft !px-3 !py-1 text-xs"
+              className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold text-white"
               onClick={() => {
                 setEditingSaleId(null);
                 setPage('sales');
@@ -260,7 +259,7 @@ export default function RecordClosing() {
           {/* STEP 1 */}
           <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">01</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#F4794B] text-[11px] text-white">01</span>
               <span>{lang === 'km' ? 'ជំហានទី ១៖ ជ្រើសរើសមុខរបរ សាខា និងថ្ងៃខែ' : 'Step 1: Pick Business, Store & Date'}</span>
             </div>
             <DivisionSelect
@@ -287,7 +286,7 @@ export default function RecordClosing() {
           {/* STEP 2 — Tactile Neo-Soft Keypad Steppers */}
           <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">02</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#F4794B] text-[11px] text-white">02</span>
               <span>{division === 'icecream' ? t('cupsSoldToday') : t('bottlesSoldToday')}</span>
             </div>
 
@@ -335,7 +334,7 @@ export default function RecordClosing() {
           {/* STEP 3 */}
           <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">03</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#F4794B] text-[11px] text-white">03</span>
               <span>{lang === 'km' ? 'ជំហានទី ៣៖ បញ្ចូលលុយទទួលបានជាក់ស្តែង (Cash + KHQR)' : 'Step 3: Enter Money Collected (Cash + KHQR)'}</span>
             </div>
 
