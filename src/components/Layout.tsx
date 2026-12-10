@@ -325,7 +325,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <label className="neo-well flex items-center gap-1 !rounded-[12px] py-1 pl-2.5 pr-1 text-[11px] sm:text-xs" title={t('rateHint')}>
             <span className="font-semibold text-charcoal-500">$1=</span>
             <input
-              className="num neo-key w-[46px] rounded-[8px] px-1.5 py-0.5 text-right text-[11px] font-bold outline-none sm:w-[54px] sm:text-xs"
+              className="num neo-key w-[52px] rounded-[8px] px-1.5 py-0.5 text-center text-[11px] font-bold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none sm:w-[60px] sm:text-xs"
               type="number"
               min={1}
               value={rateText}
