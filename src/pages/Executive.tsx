@@ -345,8 +345,8 @@ export default function Executive() {
               <tr key={`${r.d}-${r.store}`}>
                 <td className="num text-xs font-semibold text-charcoal-500">{String(i + 1).padStart(2, '0')}</td>
                 <td>
-                  <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold', DIVISION_META[r.d].tint)}>
-                    <span className={cx('h-1.5 w-1.5 rounded-full', r.d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                  <span className={cx('inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-0.5 text-xs font-semibold', DIVISION_META[r.d].tint)}>
+                    <span className={cx('h-3 w-[3px] rounded-[1.5px]', r.d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                     {L(DIVISION_META[r.d].short)}
                   </span>
                 </td>

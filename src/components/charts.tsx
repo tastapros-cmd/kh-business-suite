@@ -8,11 +8,11 @@ export function DualTooltip({ active, payload, label, labelFmt, nonMoney }: any 
   const { rate } = useApp();
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white/95 px-3.5 py-2.5 text-xs shadow-lg backdrop-blur">
-      <div className="mb-1 font-semibold text-charcoal">{labelFmt ? labelFmt(label) : label}</div>
+    <div className="rounded-[16px] border border-[#151720]/[0.08] bg-white px-3.5 py-2.5 text-xs shadow-lg">
+      <div className="mb-1 font-bold text-charcoal">{labelFmt ? labelFmt(label) : label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="num flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full" style={{ background: p.color || p.fill || '#3F8F62' }} />
+          <span className="h-3 w-[3px] shrink-0 rounded-[1.5px]" style={{ background: p.color || p.fill || '#2E8555' }} />
           <span className="text-charcoal-500">{p.name}:</span>
           {nonMoney?.includes(p.dataKey) ? (
             <b>{typeof p.value === 'number' ? `${p.value.toFixed(1)}%` : p.value}</b>

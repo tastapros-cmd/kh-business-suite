@@ -200,21 +200,21 @@ export default function Sales() {
 
       {/* ==================== NAVIGATOR BAR FOR DAY / MONTH / YEAR ==================== */}
       {mode === 'day' && (
-        <div className="mb-5 rounded-[24px] bg-cloud p-3.5 sm:p-4">
+        <div className="neo-well mb-5 p-3.5 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-              className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
+              className="btn-soft !px-3.5 !py-1.5 text-xs"
             >
               <ChevronLeft size={15} /> {lang === 'km' ? 'ថ្ងៃមុន' : 'Prev Day'}
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm sm:text-base font-bold text-charcoal">{fmtDate(selectedDate, lang)}</span>
+              <span className="text-sm font-bold text-charcoal sm:text-base">{fmtDate(selectedDate, lang)}</span>
               <input
                 type="date"
-                className="input !w-auto !rounded-full !py-1 text-xs font-semibold"
+                className="input !w-auto !py-1 text-xs font-semibold"
                 value={selectedDate}
                 onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
               />
@@ -222,7 +222,7 @@ export default function Sales() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(today)}
-                  className="rounded-full bg-charcoal px-3 py-1 text-xs font-semibold text-white"
+                  className="rounded-[10px] bg-charcoal px-3 py-1 text-xs font-semibold text-white"
                 >
                   {lang === 'km' ? 'ថ្ងៃនេះ' : 'Today'}
                 </button>
@@ -233,14 +233,14 @@ export default function Sales() {
               type="button"
               onClick={() => setSelectedDate(addDays(selectedDate, 1))}
               disabled={selectedDate >= today}
-              className="btn-soft !bg-white !px-3.5 !py-1.5 text-xs"
+              className="btn-soft !px-3.5 !py-1.5 text-xs"
             >
               {lang === 'km' ? 'ថ្ងៃបន្ទាប់' : 'Next Day'} <ChevronRight size={15} />
             </button>
           </div>
 
-          {/* Quick Day-of-Month Number Chips */}
-          <div className="no-scrollbar mt-3 flex items-center gap-1 overflow-x-auto pb-0.5">
+          {/* Quick Day-of-Month Tactile Keycap Strip */}
+          <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {dayStrip.map((d) => {
               const active = d.iso === selectedDate;
               const future = d.iso > today;
@@ -251,13 +251,13 @@ export default function Sales() {
                   disabled={future}
                   onClick={() => setSelectedDate(d.iso)}
                   className={cx(
-                    'num flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-full text-xs font-semibold transition',
+                    'num flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-[10px] text-xs font-semibold transition',
                     active
-                      ? 'bg-charcoal text-white shadow-sm'
+                      ? 'bg-charcoal font-bold text-white shadow-sm'
                       : future
                         ? 'opacity-30'
                         : d.hasData
-                          ? 'bg-white text-charcoal hover:bg-mint'
+                          ? 'neo-key text-charcoal hover:bg-mint'
                           : 'text-charcoal-500 hover:bg-white/60',
                   )}
                 >
@@ -405,7 +405,7 @@ export default function Sales() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2 text-sm font-bold text-charcoal">
-                          <span className={cx('h-2 w-2 rounded-full', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                          <span className={cx('h-3.5 w-[3px] rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                           <span>{branchName(r.division, r.store)}</span>
                         </div>
                         <div className="num mt-0.5 text-xs font-semibold text-charcoal-500">
@@ -456,8 +456,8 @@ export default function Sales() {
                     {daySales.map((r) => (
                       <tr key={r.id} className={cx(!r.seed && 'bg-mint/40')}>
                         <td>
-                          <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold', DIVISION_META[r.division].tint)}>
-                            <span className={cx('h-1.5 w-1.5 rounded-full', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                          <span className={cx('inline-flex items-center gap-1.5 rounded-[9px] px-2.5 py-0.5 text-xs font-semibold', DIVISION_META[r.division].tint)}>
+                            <span className={cx('h-3 w-[3px] rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                             {L(DIVISION_META[r.division].short)}
                           </span>
                         </td>
@@ -634,7 +634,7 @@ export default function Sales() {
                 {monthStoreRows.map((r) => (
                   <tr key={`${r.division}-${r.store}`}>
                     <td className="font-semibold">
-                      <span className={cx('mr-2 inline-block h-2 w-2 rounded-full', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                      <span className={cx('mr-2 inline-block h-3.5 w-[3px] align-middle rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                       {branchName(r.division, r.store)}
                     </td>
                     <td className="num text-right text-xs text-charcoal-500">{r.daysReported}</td>

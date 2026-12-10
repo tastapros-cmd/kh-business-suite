@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ClipboardList } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { PageHeader } from '../components/Layout';
-import { Card, cx, Field, Money, MoneyInput, toUSD } from '../components/ui';
+import { AccentBar, Card, cx, Field, Money, MoneyInput, toUSD } from '../components/ui';
 import { VoiceClosingAssistant } from '../components/VoiceClosingAssistant';
 import { DIVISION_META, ING_MAP } from '../data/catalog';
 import { effectiveRecipe, unitDirectCost } from '../data/seed';
@@ -13,18 +13,18 @@ import type { Currency, Division } from '../types';
 export function DivisionSelect({ value, onChange }: { value: Division; onChange: (d: Division) => void }) {
   const { L } = useApp();
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-2xl bg-cloud p-1.5">
+    <div className="neo-well grid grid-cols-2 gap-1.5 !rounded-[16px] p-1.5">
       {(['icecream', 'juice'] as Division[]).map((d) => (
         <button
           key={d}
           type="button"
           onClick={() => onChange(d)}
           className={cx(
-            'flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition',
-            value === d ? 'bg-charcoal text-white shadow-sm' : 'text-charcoal-500 hover:text-charcoal',
+            'flex items-center justify-center gap-2 rounded-[12px] px-3 py-2.5 text-sm font-bold transition',
+            value === d ? 'neo-key text-charcoal' : 'text-charcoal-500 hover:text-charcoal',
           )}
         >
-          <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+          <AccentBar division={d} />
           <span className="truncate">{L(DIVISION_META[d].name)}</span>
         </button>
       ))}
@@ -258,9 +258,9 @@ export default function RecordClosing() {
       >
         <div className="space-y-4">
           {/* STEP 1 */}
-          <div className="rounded-2xl bg-cloud p-4">
+          <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-charcoal text-[11px] text-white">1</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">01</span>
               <span>{lang === 'km' ? 'ជំហានទី ១៖ ជ្រើសរើសមុខរបរ សាខា និងថ្ងៃខែ' : 'Step 1: Pick Business, Store & Date'}</span>
             </div>
             <DivisionSelect
@@ -284,19 +284,19 @@ export default function RecordClosing() {
             </div>
           </div>
 
-          {/* STEP 2 */}
-          <div className="rounded-2xl bg-cloud p-4">
+          {/* STEP 2 — Tactile Neo-Soft Keypad Steppers */}
+          <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-charcoal text-[11px] text-white">2</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">02</span>
               <span>{division === 'icecream' ? t('cupsSoldToday') : t('bottlesSoldToday')}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => setQtyAndEstimate(q - 10)} className="btn-soft !bg-white !px-3 !py-2 text-xs font-bold">
+                <button type="button" onClick={() => setQtyAndEstimate(q - 10)} className="neo-key rounded-[12px] px-3.5 py-2.5 text-xs font-bold">
                   −10
                 </button>
-                <button type="button" onClick={() => setQtyAndEstimate(q - 1)} className="btn-soft !bg-white !px-3 !py-2 text-xs font-bold">
+                <button type="button" onClick={() => setQtyAndEstimate(q - 1)} className="neo-key rounded-[12px] px-3.5 py-2.5 text-xs font-bold">
                   −1
                 </button>
               </div>
@@ -311,20 +311,20 @@ export default function RecordClosing() {
                   value={qty}
                   onChange={(e) => setQtyAndEstimate(parseFloat(e.target.value) || 0)}
                 />
-                <span className="shrink-0 rounded-2xl bg-white px-3.5 py-2.5 text-xs font-bold">{unitWord}</span>
+                <span className="neo-key shrink-0 rounded-[12px] px-3.5 py-2.5 text-xs font-bold">{unitWord}</span>
               </div>
 
               <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => setQtyAndEstimate(q + 1)} className="btn-soft !bg-white !px-3 !py-2 text-xs font-bold">
+                <button type="button" onClick={() => setQtyAndEstimate(q + 1)} className="neo-key rounded-[12px] px-3.5 py-2.5 text-xs font-bold">
                   +1
                 </button>
-                <button type="button" onClick={() => setQtyAndEstimate(q + 10)} className="btn-soft !bg-white !px-3 !py-2 text-xs font-bold">
+                <button type="button" onClick={() => setQtyAndEstimate(q + 10)} className="neo-key rounded-[12px] px-3.5 py-2.5 text-xs font-bold">
                   +10
                 </button>
               </div>
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-500">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-500">
               <span>
                 {t('expectedAtStdPrice')} (១{unitWord} = <Money usd={spec.sellingPriceUSD} inline size="xs" />):
               </span>
@@ -333,17 +333,17 @@ export default function RecordClosing() {
           </div>
 
           {/* STEP 3 */}
-          <div className="rounded-2xl bg-cloud p-4">
+          <div className="neo-well p-4">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-bold text-charcoal">
-              <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-charcoal text-[11px] text-white">3</span>
+              <span className="num flex h-6 w-6 items-center justify-center rounded-[8px] bg-charcoal text-[11px] text-white">03</span>
               <span>{lang === 'km' ? 'ជំហានទី ៣៖ បញ្ចូលលុយទទួលបានជាក់ស្តែង (Cash + KHQR)' : 'Step 3: Enter Money Collected (Cash + KHQR)'}</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="rounded-2xl bg-white p-3.5">
+              <div className="rounded-[16px] border border-[#151720]/[0.06] bg-white p-3.5 shadow-sm">
                 <MoneyInput label={t('cashReceived')} amount={cashAmt} currency={cashCur} onAmount={setCashAmt} onCurrency={setCashCur} />
                 {cashCur === 'USD' && (
-                  <div className="mt-2.5 border-t border-black/[0.05] pt-2">
+                  <div className="mt-2.5 border-t border-[#151720]/[0.05] pt-2">
                     <span className="text-[11px] font-medium text-charcoal-500">
                       + {lang === 'km' ? 'បូកលុយរៀលសុទ្ធក្នុងថតតុ (៛ - បើមាន)' : 'Plus Riel bills in drawer (៛, optional)'}
                     </span>
@@ -361,7 +361,7 @@ export default function RecordClosing() {
                 )}
               </div>
 
-              <div className="rounded-2xl bg-white p-3.5">
+              <div className="rounded-[16px] border border-[#151720]/[0.06] bg-white p-3.5 shadow-sm">
                 <MoneyInput label={t('khqrReceived')} amount={khqrAmt} currency={khqrCur} onAmount={setKhqrAmt} onCurrency={setKhqrCur} />
               </div>
             </div>
@@ -378,22 +378,32 @@ export default function RecordClosing() {
             </div>
           </div>
 
-          {/* Kid-Simple 3-Box Equation Preview: Money In - All Costs = Real Net Profit */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div className="rounded-2xl bg-cloud p-3.5">
-              <div className="text-[11px] font-medium text-charcoal-500">១. {t('totalMoneyGot')}</div>
-              <Money usd={totalReceivedUSD} size="md" className="mt-1" />
-            </div>
-            <div className="rounded-2xl bg-cloud p-3.5">
-              <div className="text-[11px] font-medium text-charcoal-500">២. ដកថ្លៃដើមសរុបថ្ងៃនេះ</div>
-              <Money usd={trueCostTodayUSD} size="md" className="mt-1" />
-              <div className="text-[10.5px] text-charcoal-500">
-                {lang === 'km' ? 'រួមទាំងវត្ថុធាតុដើម ជួល ភ្លើង បុគ្គលិក និងតូប' : 'Includes ingredients, rent, power, staff & booth'}
+          {/* Sculpted Notched Ledger Ticket: Money In − All Costs = Real Net Profit */}
+          <div className="neo-ticket">
+            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+              <div>
+                <div className="text-[11px] font-semibold text-charcoal-500">១. {t('totalMoneyGot')}</div>
+                <Money usd={totalReceivedUSD} size="lg" className="mt-1" />
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold text-charcoal-500">២. ដកថ្លៃដើមសរុបថ្ងៃនេះ</div>
+                <Money usd={trueCostTodayUSD} size="lg" className="mt-1" />
+                <div className="text-[10.5px] text-charcoal-500">
+                  {lang === 'km' ? 'រួមទាំងវត្ថុធាតុដើម ជួល ភ្លើង បុគ្គលិក និងតូប' : 'Includes ingredients, rent, power, staff & booth'}
+                </div>
               </div>
             </div>
-            <div className="rounded-2xl bg-mint p-3.5">
-              <div className="text-[11px] font-semibold text-[#1F844C]">៣. {t('trueNetToday')}</div>
-              <Money usd={trueNetTodayUSD} size="md" tone="auto" className="mt-1" />
+
+            {/* Perforated Notched Ticket Divider */}
+            <div className="relative flex items-center">
+              <span className="h-4 w-4 -ml-2 rounded-full border border-[#151720]/[0.08] bg-[#F4F6FA]" />
+              <div className="flex-1 border-t border-dashed border-[#151720]/15" />
+              <span className="h-4 w-4 -mr-2 rounded-full border border-[#151720]/[0.08] bg-[#F4F6FA]" />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-mint/60 px-4 py-3">
+              <div className="text-xs font-bold text-[#1B6B3F]">៣. {t('trueNetToday')}</div>
+              <Money usd={trueNetTodayUSD} size="lg" tone="auto" align="right" />
             </div>
           </div>
 

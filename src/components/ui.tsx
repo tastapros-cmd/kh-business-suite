@@ -3,11 +3,22 @@ import { X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { fmtKHR, fmtUnitKHR, fmtUnitUSD, fmtUSD } from '../lib/format';
 import { Clay3D, type ClayIllustrationName } from './Icons3D';
-import type { Currency } from '../types';
+import type { Currency, Division } from '../types';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-/** Mandatory dual-currency display: USD primary, Riel secondary (or inline) */
+/**
+ * Crisp vertical architectural ledger bar (replaces generic circular bullet dots everywhere).
+ */
+export function AccentBar({ division, color, className }: { division?: Division; color?: string; className?: string }) {
+  const bg = color ?? (division === 'icecream' ? '#6548E2' : division === 'juice' ? '#D96B45' : '#2E8555');
+  return <span className={cx('inline-block h-3.5 w-[3px] shrink-0 rounded-[1.5px]', className)} style={{ background: bg }} />;
+}
+
+/**
+ * Mandatory dual-currency display: USD primary, Riel secondary (or inline).
+ * For large sizes ('lg' | 'xl' | '2xl'), uses Neo-Soft split-decimal typography ($14,012 + muted .50).
+ */
 export function Money({
   usd,
   size = 'md',
@@ -26,34 +37,48 @@ export function Money({
   exactUnit?: boolean;
 }) {
   const { rate } = useApp();
-  const color = tone === 'auto' ? (usd < 0 ? 'text-[#C93636]' : 'text-[#1F844C]') : '';
+  const color = tone === 'auto' ? (usd < 0 ? 'text-[#B92B2B]' : 'text-[#1B6B3F]') : '';
   const main = {
     xs: 'text-xs font-medium',
     sm: 'text-sm font-semibold',
     md: 'text-sm font-semibold',
     lg: 'text-xl font-bold tracking-tight',
     xl: 'text-2xl sm:text-[28px] font-bold tracking-tight',
-    '2xl': 'text-[30px] sm:text-[34px] font-bold tracking-tight',
+    '2xl': 'text-[30px] sm:text-[36px] font-bold tracking-tight',
   }[size];
   const sub = { xs: 'text-[10px]', sm: 'text-[11px]', md: 'text-[11px]', lg: 'text-xs', xl: 'text-xs sm:text-[13px]', '2xl': 'text-sm' }[size];
   const uStr = exactUnit ? fmtUnitUSD(usd) : fmtUSD(usd);
   const kStr = exactUnit ? fmtUnitKHR(usd, rate) : fmtKHR(usd, rate);
+
+  const splitDecimals = (size === 'lg' || size === 'xl' || size === '2xl') && uStr.includes('.');
+  const dotIdx = splitDecimals ? uStr.lastIndexOf('.') : -1;
+
+  const renderUsd = () => {
+    if (dotIdx < 0) return uStr;
+    return (
+      <>
+        <span>{uStr.slice(0, dotIdx)}</span>
+        <span className="font-semibold opacity-45">{uStr.slice(dotIdx)}</span>
+      </>
+    );
+  };
+
   if (inline)
     return (
       <span className={cx('num whitespace-nowrap', color, className)}>
-        <span className={main}>{uStr}</span>
+        <span className={main}>{renderUsd()}</span>
         <span className={cx('text-charcoal-500', sub)}> / {kStr}</span>
       </span>
     );
   return (
     <div className={cx('num leading-tight', align === 'right' && 'text-right', className)}>
-      <div className={cx(main, color)}>{uStr}</div>
+      <div className={cx(main, color)}>{renderUsd()}</div>
       <div className={cx('mt-0.5 text-charcoal-500', sub)}>{kStr}</div>
     </div>
   );
 }
 
-/** Clean reference-style pill badge (+16%, +9%, -4%) without arrow clutter */
+/** Crisp squircle variance chip (+16%, +9%, -4%) */
 export function ChangeBadge({
   value,
   invert = false,
@@ -79,16 +104,17 @@ export function ChangeBadge({
 
 export type Tint = 'mint' | 'lavender' | 'peach' | 'cloud' | 'white';
 const TINT: Record<Tint, string> = {
-  mint: 'bg-mint',
-  lavender: 'bg-lavender',
-  peach: 'bg-peach',
-  cloud: 'bg-cloud',
-  white: 'border border-black/[0.05] bg-white shadow-soft',
+  mint: 'border border-[#2E8555]/14 bg-mint shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+  lavender: 'border border-[#6548E2]/14 bg-lavender shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+  peach: 'border border-[#D96B45]/14 bg-peach shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+  cloud: 'neo-well',
+  white: 'border border-[#151720]/[0.065] bg-white shadow-soft',
 };
 
 /**
- * Hero Bento Card directly modeled on "Total orders" & "Total revenue" in the reference template:
- * Clean top-left label -> bold figure -> soft pill badge, with ONE sculptural 3D clay illustration in bottom-right.
+ * Sculpted Architectural Folder-Tab Hero Card:
+ * Features an asymmetric stepped folder shoulder, subtle geometric contour arc (zero blur/glow),
+ * split-decimal financial typography, and one matte 3D clay sculpture.
  */
 export function HeroClayCard({
   label,
@@ -111,34 +137,60 @@ export function HeroClayCard({
   clay: ClayIllustrationName;
   onClick?: () => void;
 }) {
+  const strokeColor = tint === 'lavender' ? '#6548E2' : tint === 'mint' ? '#2E8555' : '#D96B45';
   return (
     <div
       onClick={onClick}
       className={cx(
-        'rounded-[24px] p-4 sm:rounded-bento sm:p-6 relative min-h-[164px] sm:min-h-[188px] overflow-hidden flex flex-col justify-between',
+        'neo-folder relative flex min-h-[168px] flex-col justify-between overflow-hidden p-4 sm:min-h-[192px] sm:p-5',
         TINT[tint],
-        onClick && 'cursor-pointer transition active:scale-[0.99] hover:brightness-[0.985]',
+        onClick && 'cursor-pointer transition active:translate-y-[1px] hover:brightness-[0.985]',
       )}
     >
-      <div className="relative z-10 max-w-[78%] sm:max-w-[72%]">
-        <div className="text-xs sm:text-[13px] font-medium text-charcoal-500 leading-snug">{label}</div>
-        <div className="mt-1">
+      {/* Subtle architectural stepped folder-tab notch & contour line (zero blur, zero glow) */}
+      <svg
+        className="pointer-events-none absolute right-0 top-0 h-full w-full"
+        viewBox="0 0 240 190"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M152 0H240V42H186C174 42 168 35 162 21L152 0Z"
+          fill="#FFFFFF"
+          fillOpacity="0.45"
+        />
+        <path
+          d="M152 0L162 21C168 35 174 42 186 42H240"
+          stroke={strokeColor}
+          strokeOpacity="0.16"
+          strokeWidth="1"
+        />
+        <circle cx="215" cy="165" r="76" stroke={strokeColor} strokeOpacity="0.09" strokeWidth="1" />
+      </svg>
+
+      <div className="relative z-10 max-w-[80%] sm:max-w-[74%]">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-[3px] rounded-[1.5px]" style={{ background: strokeColor }} />
+          <span className="text-xs font-semibold leading-snug text-charcoal-500 sm:text-[13px]">{label}</span>
+        </div>
+        <div className="mt-2">
           {usd !== undefined ? (
             <Money usd={usd} size="lg" exactUnit={exactUnit} />
           ) : (
-            <div className="num text-2xl sm:text-[28px] font-bold leading-tight tracking-tight text-charcoal">{value}</div>
+            <div className="num text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-[28px]">{value}</div>
           )}
         </div>
-        {subValue && <div className="mt-1 text-[11px] sm:text-xs text-charcoal-500">{subValue}</div>}
+        {subValue && <div className="mt-1 text-[11px] font-medium text-charcoal-500 sm:text-xs">{subValue}</div>}
         {change !== undefined && (
-          <div className="mt-2">
+          <div className="mt-2.5">
             <ChangeBadge value={change} variant={tint === 'lavender' ? 'lavender' : 'auto'} />
           </div>
         )}
       </div>
-      <div className="pointer-events-none absolute -bottom-3 -right-3 sm:-bottom-2 sm:-right-1 select-none opacity-95">
-        <Clay3D name={clay} size={90} className="sm:hidden" />
-        <Clay3D name={clay} size={108} className="hidden sm:block" />
+
+      <div className="pointer-events-none absolute -bottom-3 -right-3 select-none opacity-95 sm:-bottom-2 sm:-right-1">
+        <Clay3D name={clay} size={88} className="sm:hidden" />
+        <Clay3D name={clay} size={106} className="hidden sm:block" />
       </div>
     </div>
   );
@@ -167,8 +219,11 @@ export function Card({
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-[16px] font-bold tracking-tight text-charcoal">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-xs text-charcoal-500">{subtitle}</p>}
+            <div className="flex items-center gap-2">
+              <span className="hidden h-4 w-[3px] shrink-0 rounded-[1.5px] bg-charcoal/80 sm:inline-block" />
+              <h3 className="truncate text-[16px] font-bold tracking-tight text-charcoal">{title}</h3>
+            </div>
+            {subtitle && <p className="mt-0.5 text-xs text-charcoal-500 sm:pl-[11px]">{subtitle}</p>}
           </div>
           {action && <div className="no-print flex flex-wrap items-center gap-2">{action}</div>}
         </header>
@@ -178,7 +233,7 @@ export function Card({
   );
 }
 
-/** Clean icon-free secondary stat tile matching "Units sold 1,158 +18" in the reference template */
+/** Tactile Neo-Soft secondary stat tile sitting inside a recessed tray or raised squircle */
 export function KpiCard({
   label,
   usd,
@@ -202,8 +257,8 @@ export function KpiCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cx('rounded-[22px] p-4 sm:p-5 flex flex-col justify-between gap-2', TINT[tint])}>
-      <div className="text-[12.5px] font-medium text-charcoal-500">{label}</div>
+    <div className={cx('flex flex-col justify-between gap-2 rounded-[20px] p-4 sm:p-4', TINT[tint])}>
+      <div className="text-[12px] font-semibold text-charcoal-500">{label}</div>
       <div className="flex flex-wrap items-baseline gap-2">
         {usd !== undefined ? (
           <Money usd={usd} size="lg" exactUnit={exactUnit} />
@@ -218,6 +273,7 @@ export function KpiCard({
   );
 }
 
+/** Recessed Neo-Soft segmented track with tactile raised keycap active tab */
 export function Pills<T extends string>({
   options,
   value,
@@ -230,21 +286,24 @@ export function Pills<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-cloud p-1">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          onClick={() => onChange(o.value)}
-          className={cx(
-            'rounded-full font-semibold transition',
-            size === 'sm' ? 'px-3 py-1 text-[11px]' : 'px-4 py-1.5 text-xs',
-            value === o.value ? 'bg-charcoal text-white shadow-sm' : 'text-charcoal-500 hover:text-charcoal',
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div className="neo-well inline-flex flex-wrap items-center gap-1 !rounded-[14px] p-1">
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            onClick={() => onChange(o.value)}
+            className={cx(
+              'rounded-[10px] font-semibold transition',
+              size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3.5 py-1.5 text-xs',
+              active ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500 hover:text-charcoal',
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -289,7 +348,7 @@ export function MoneyInput({
           onChange={(e) => onAmount(e.target.value)}
           placeholder={currency === 'USD' ? '0.00' : '0'}
         />
-        <div className="flex shrink-0 overflow-hidden rounded-2xl border border-black/[0.08] text-xs font-semibold">
+        <div className="neo-well flex shrink-0 items-center gap-0.5 !rounded-[14px] p-1 text-xs font-bold">
           {(['USD', 'KHR'] as Currency[]).map((c) => (
             <button
               key={c}
@@ -300,7 +359,7 @@ export function MoneyInput({
                 if (v) onAmount(c === 'KHR' ? String(Math.round(v * rate)) : (v / rate).toFixed(2));
                 onCurrency(c);
               }}
-              className={cx('px-3.5', c === currency ? 'bg-charcoal text-white' : 'bg-white text-charcoal-500')}
+              className={cx('rounded-[10px] px-3 py-1.5 transition', c === currency ? 'neo-key text-charcoal' : 'text-charcoal-500')}
             >
               {c === 'USD' ? '$' : '៛'}
             </button>
@@ -318,9 +377,12 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null;
   return (
     <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-charcoal/25 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
-      <div className={cx('max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')} onClick={(e) => e.stopPropagation()}>
+      <div className={cx('max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] border border-[#151720]/[0.08] bg-white p-6 shadow-2xl sm:rounded-[28px]', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-bold">{title}</h3>
+          <div className="flex items-center gap-2">
+            <span className="h-4 w-[3px] rounded-[1.5px] bg-charcoal" />
+            <h3 className="text-lg font-bold">{title}</h3>
+          </div>
           <button className="icon-circle" onClick={onClose} aria-label="close">
             <X size={16} />
           </button>
@@ -334,11 +396,11 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 export function Severity({ level }: { level: 'warning' | 'critical' | 'ok' }) {
   const { t } = useApp();
   const m = {
-    ok: ['bg-[#E2F5EA] text-[#1F844C]', t('normal')],
-    warning: ['bg-peach text-peach-700', t('warning')],
-    critical: ['bg-[#FCE8E8] text-[#C93636]', t('critical')],
+    ok: ['border border-[#2E8555]/15 bg-[#E6F4EC] text-[#1B6B3F]', t('normal')],
+    warning: ['border border-[#D96B45]/15 bg-peach text-peach-700', t('warning')],
+    critical: ['border border-[#C93636]/15 bg-[#FCEAEA] text-[#B92B2B]', t('critical')],
   }[level];
-  return <span className={cx('inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold', m[0])}>{m[1]}</span>;
+  return <span className={cx('inline-flex rounded-[9px] px-2.5 py-0.5 text-[11px] font-bold', m[0])}>{m[1]}</span>;
 }
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
@@ -362,5 +424,9 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
 export function Toast() {
   const { toast } = useApp();
   if (!toast) return null;
-  return <div className="no-print fixed bottom-24 sm:bottom-6 left-1/2 z-[60] w-[90vw] max-w-md -translate-x-1/2 rounded-2xl sm:rounded-full bg-charcoal px-4 py-2.5 text-center text-xs sm:text-sm font-medium text-white shadow-xl">{toast}</div>;
+  return (
+    <div className="no-print fixed bottom-24 left-1/2 z-[60] w-[90vw] max-w-md -translate-x-1/2 rounded-[16px] border border-white/15 bg-charcoal px-4 py-2.5 text-center text-xs font-medium text-white shadow-xl sm:bottom-6 sm:text-sm">
+      {toast}
+    </div>
+  );
 }

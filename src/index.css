@@ -8,8 +8,8 @@ html, body, #root {
 }
 body {
   font-family: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
-  background: #FFFFFF;
-  color: #141519;
+  background: #F4F6FA;
+  color: #151720;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
@@ -29,37 +29,95 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 .safe-bottom {
-  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @layer components {
-  .bento { @apply rounded-[24px] p-4 sm:rounded-bento sm:p-6; }
-  .bento-white { @apply bento border border-black/[0.05] bg-white shadow-soft; }
-  .pill { @apply inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98]; }
-  .pill-active { @apply bg-charcoal text-white; }
-  .pill-idle { @apply bg-cloud text-charcoal-500 hover:bg-cloud-200 hover:text-charcoal; }
-  .badge-up { @apply inline-flex items-center rounded-full bg-[#E2F5EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F844C] num; }
-  .badge-lav { @apply inline-flex items-center rounded-full bg-[#DDD4FC] px-2.5 py-0.5 text-[11px] font-semibold text-[#5E3FD4] num; }
-  .badge-down { @apply inline-flex items-center rounded-full bg-[#FCE8E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#C93636] num; }
-  .input { @apply w-full rounded-2xl border border-black/[0.08] bg-white px-3.5 py-2.5 sm:py-2 text-sm outline-none transition focus:border-charcoal/40 focus:ring-2 focus:ring-charcoal/5; }
-  .label { @apply mb-1.5 block text-xs font-medium text-charcoal-500; }
-  .btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 touch-manipulation; }
-  .btn-dark { @apply btn bg-charcoal text-white hover:bg-charcoal-700; }
-  .btn-soft { @apply btn bg-cloud text-charcoal hover:bg-cloud-200; }
-  .icon-circle { @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-charcoal transition active:scale-95 hover:bg-cloud touch-manipulation; }
+  /* Neo-Soft Elevated Bento Card with crisp specular bevel & asymmetric architectural feel */
+  .bento {
+    @apply relative rounded-[26px] p-4 sm:p-6 transition-colors;
+  }
+  .bento-white {
+    @apply bento border border-[#151720]/[0.065] bg-white shadow-soft;
+  }
+
+  /* Recessed Neo-Soft Tray ("Sunken Well") */
+  .neo-well {
+    @apply rounded-[20px] border border-[#151720]/[0.045] bg-[#EEF0F6] shadow-well;
+  }
+
+  /* Tactile Raised Keycap (for segmented menu tabs, steppers, and switches) */
+  .neo-key {
+    @apply border border-[#151720]/[0.07] bg-white text-charcoal shadow-key transition active:translate-y-[1px];
+  }
+
+  /* Stepped Architectural Folder-Shoulder Card */
+  .neo-folder {
+    border-radius: 26px 14px 26px 26px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 24px -12px rgba(18, 22, 38, 0.07);
+  }
+
+  /* Notched Ledger Ticket Divider */
+  .neo-ticket {
+    @apply relative overflow-hidden rounded-[24px] border border-[#151720]/[0.065] bg-white shadow-soft;
+  }
+
+  /* Segmented Pills & Tactile Controls — Zero Glow Dots */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition active:scale-[0.98];
+  }
+  .pill-active {
+    @apply neo-key font-bold text-charcoal;
+  }
+  .pill-idle {
+    @apply bg-transparent text-charcoal-500 hover:text-charcoal;
+  }
+
+  /* Crisp Squircle Variance Chips (Unslop: squared-pill geometry, matte contrast) */
+  .badge-up {
+    @apply inline-flex items-center rounded-[9px] border border-[#2E8555]/15 bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-bold text-[#1B6B3F] num;
+  }
+  .badge-lav {
+    @apply inline-flex items-center rounded-[9px] border border-[#6548E2]/15 bg-[#E6E1FB] px-2 py-0.5 text-[11px] font-bold text-[#4C32B8] num;
+  }
+  .badge-down {
+    @apply inline-flex items-center rounded-[9px] border border-[#C93636]/15 bg-[#FCEAEA] px-2 py-0.5 text-[11px] font-bold text-[#B92B2B] num;
+  }
+
+  .input {
+    @apply w-full rounded-[15px] border border-[#151720]/[0.085] bg-white px-3.5 py-2.5 sm:py-2 text-sm text-charcoal shadow-[inset_0_1px_2px_rgba(18,22,38,0.03)] outline-none transition focus:border-charcoal/45 focus:ring-2 focus:ring-charcoal/[0.05];
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold text-charcoal-500;
+  }
+
+  /* Tactile Neo-Soft Action Buttons */
+  .btn {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[14px] px-4 py-2 text-sm font-semibold transition active:translate-y-[1px] disabled:opacity-50 touch-manipulation;
+  }
+  .btn-dark {
+    @apply btn border border-black/20 bg-charcoal text-white shadow-[0_3px_10px_-2px_rgba(21,23,32,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-charcoal-700;
+  }
+  .btn-soft {
+    @apply btn neo-key hover:bg-[#FAFBFD];
+  }
+  .icon-circle {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#151720]/[0.08] bg-white text-charcoal shadow-key transition active:translate-y-[1px] hover:bg-[#FAFBFD] touch-manipulation;
+  }
+
   .tbl { @apply w-full text-sm; }
-  .tbl th { @apply whitespace-nowrap border-b border-black/[0.05] px-3 py-2.5 text-left text-xs font-medium text-charcoal-500; }
-  .tbl td { @apply whitespace-nowrap border-b border-black/[0.04] px-3 py-3 align-middle; }
+  .tbl th { @apply whitespace-nowrap border-b border-[#151720]/[0.06] px-3 py-2.5 text-left text-[11.5px] font-semibold uppercase tracking-wide text-charcoal-500; }
+  .tbl td { @apply whitespace-nowrap border-b border-[#151720]/[0.045] px-3 py-3 align-middle; }
   .tbl tr:last-child td { @apply border-b-0; }
-  .tbl tr:hover td { @apply bg-cloud/60; }
-  .m-row { @apply rounded-2xl bg-cloud p-3.5 transition active:bg-cloud-200/70; }
+  .tbl tr:hover td { @apply bg-[#F4F6FA]/80; }
+  .m-row { @apply rounded-[18px] border border-[#151720]/[0.05] bg-[#F5F7FB] p-3.5 transition active:bg-cloud-200/70; }
 }
 
 ::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-thumb { background: #E6E8EC; border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: #DCDFE8; border-radius: 8px; }
 
 @media print {
   .no-print { display: none !important; }

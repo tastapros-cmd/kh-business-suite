@@ -3,117 +3,192 @@ import {
   Calculator,
   Calendar,
   ClipboardList,
+  FileCheck2,
   Layers,
   LayoutGrid,
   Menu,
   Mic,
   Package,
   Pencil,
-  PlusCircle,
+  Plus,
   Receipt,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Store,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { cx, Pills } from './ui';
+import { AccentBar, cx, Pills } from './ui';
 import type { DivisionView, PageKey, PeriodKey } from '../types';
 import { DIVISION_META } from '../data/catalog';
 import { khDigits } from '../lib/format';
 import type { TKey } from '../i18n';
 
-const NAV: { key: PageKey; icon: LucideIcon; label: TKey; highlight?: boolean }[] = [
-  { key: 'dashboard', icon: LayoutGrid, label: 'dashboard' },
-  { key: 'record-closing', icon: PlusCircle, label: 'recordClosingNav', highlight: true },
-  { key: 'sales', icon: ClipboardList, label: 'sales' },
-  { key: 'unit-cost', icon: Calculator, label: 'unitCostNav' },
-  { key: 'expenses', icon: Receipt, label: 'expenses' },
-  { key: 'inventory', icon: Package, label: 'inventory' },
-  { key: 'branches', icon: Store, label: 'branchesNav' },
-  { key: 'audit-icecream', icon: ShieldCheck, label: 'auditIce' },
-  { key: 'audit-juice', icon: Sparkles, label: 'auditJuice' },
-  { key: 'executive', icon: Layers, label: 'executive' },
-  { key: 'settings', icon: SlidersHorizontal, label: 'settings' },
+interface NavItem {
+  key: PageKey;
+  icon: LucideIcon;
+  label: TKey;
+  group: 'ops' | 'ledger' | 'audit';
+}
+
+const NAV: NavItem[] = [
+  { key: 'dashboard', icon: LayoutGrid, label: 'dashboard', group: 'ops' },
+  { key: 'sales', icon: ClipboardList, label: 'sales', group: 'ops' },
+  { key: 'unit-cost', icon: Calculator, label: 'unitCostNav', group: 'ledger' },
+  { key: 'expenses', icon: Receipt, label: 'expenses', group: 'ledger' },
+  { key: 'inventory', icon: Package, label: 'inventory', group: 'ledger' },
+  { key: 'branches', icon: Store, label: 'branchesNav', group: 'ledger' },
+  { key: 'audit-icecream', icon: ShieldCheck, label: 'auditIce', group: 'audit' },
+  { key: 'audit-juice', icon: FileCheck2, label: 'auditJuice', group: 'audit' },
+  { key: 'executive', icon: Layers, label: 'executive', group: 'audit' },
+  { key: 'settings', icon: SlidersHorizontal, label: 'settings', group: 'audit' },
 ];
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { page, setPage, setEditingSaleId, t, branchesOf, lang } = useApp();
   const icCount = branchesOf('icecream').length;
   const jcCount = branchesOf('juice').length;
+  const recordingActive = page === 'record-closing';
+
+  const groups: { id: NavItem['group']; km: string; en: string }[] = [
+    { id: 'ops', km: 'ប្រតិបត្តិការ', en: 'OPERATIONS' },
+    { id: 'ledger', km: 'ថ្លៃដើម & ស្តុក', en: 'COST & LEDGER' },
+    { id: 'audit', km: 'សវនកម្ម & ប្រព័ន្ធ', en: 'AUDIT & SYSTEM' },
+  ];
 
   return (
-    <nav className="flex h-full flex-col justify-between px-3.5 py-4">
-      <div className="space-y-0.5">
-        <div className="mb-3.5 px-2">
-          <div className="text-[15.5px] font-bold tracking-tight text-charcoal">{t('appName')}</div>
-          <div className="text-[10.5px] text-charcoal-500">{t('appSub')}</div>
+    <nav className="flex h-full flex-col justify-between bg-[#EDF0F6] px-3 py-3.5">
+      <div className="space-y-3 overflow-y-auto no-scrollbar">
+        {/* Architectural Brand Header */}
+        <div className="flex items-center gap-2.5 px-1.5 pt-0.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-black/15 bg-charcoal text-xs font-bold tracking-tight text-white shadow-sm">
+            ១៦
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-[14.5px] font-bold tracking-tight text-charcoal">{t('appName')}</div>
+            <div className="truncate text-[10.5px] font-medium text-charcoal-500">{t('appSub')}</div>
+          </div>
         </div>
 
-        {NAV.map((n) => {
-          const Icon = n.icon;
-          const active = page === n.key;
-          return (
-            <button
-              key={n.key}
-              onClick={() => {
-                if (n.key === 'record-closing') setEditingSaleId(null);
-                setPage(n.key);
-                onNavigate?.();
-              }}
+        {/* Dedicated Tactile Action Deck for Record Daily Store Closing */}
+        <button
+          type="button"
+          onClick={() => {
+            setEditingSaleId(null);
+            setPage('record-closing');
+            onNavigate?.();
+          }}
+          className={cx(
+            'group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-[16px_10px_16px_16px] px-3 py-2.5 text-left text-[12.5px] font-bold transition active:translate-y-[1px]',
+            recordingActive
+              ? 'border border-black/20 bg-charcoal text-white shadow-[0_6px_16px_-4px_rgba(21,23,32,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]'
+              : 'neo-key text-charcoal hover:bg-white',
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span
               className={cx(
-                'flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-[13px] transition',
-                active
-                  ? 'bg-charcoal font-semibold text-white'
-                  : n.highlight
-                    ? 'bg-mint/70 font-semibold text-[#1F844C] hover:bg-mint'
-                    : 'font-medium text-charcoal-500 hover:bg-cloud hover:text-charcoal',
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] transition',
+                recordingActive ? 'bg-white/15 text-white' : 'bg-[#E6F4EC] text-[#1B6B3F]',
               )}
             >
-              <Icon size={16} strokeWidth={1.9} className="shrink-0" />
-              <span className="truncate">{t(n.label)}</span>
-            </button>
-          );
-        })}
+              <Plus size={15} strokeWidth={2.4} />
+            </span>
+            <span className="truncate">{t('recordClosingNav')}</span>
+          </span>
+          <Mic size={13} className={cx('shrink-0', recordingActive ? 'text-white/75' : 'text-charcoal-500')} />
+        </button>
+
+        {/* Grouped Architectural Folder-Tab Menu */}
+        <div className="space-y-2.5">
+          {groups.map((g) => {
+            const items = NAV.filter((n) => n.group === g.id);
+            return (
+              <div key={g.id}>
+                <div className="mb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-charcoal-500/80">
+                  {lang === 'km' ? g.km : g.en}
+                </div>
+                <div className="space-y-0.5">
+                  {items.map((n) => {
+                    const Icon = n.icon;
+                    const active = page === n.key;
+                    return (
+                      <button
+                        key={n.key}
+                        onClick={() => {
+                          setPage(n.key);
+                          onNavigate?.();
+                        }}
+                        className={cx(
+                          'relative flex w-full items-center gap-2.5 rounded-[13px_9px_13px_13px] px-2.5 py-1.5 text-left text-[12.5px] transition',
+                          active
+                            ? 'neo-key font-bold text-charcoal'
+                            : 'font-medium text-charcoal-500 hover:bg-white/60 hover:text-charcoal',
+                        )}
+                      >
+                        {active && <span className="h-4 w-[3px] shrink-0 rounded-[1.5px] bg-charcoal" />}
+                        <span
+                          className={cx(
+                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px]',
+                            active ? 'bg-[#EEF0F6] text-charcoal' : 'text-charcoal-500',
+                          )}
+                        >
+                          <Icon size={14.5} strokeWidth={active ? 2.2 : 1.85} />
+                        </span>
+                        <span className="truncate">{t(n.label)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-3 rounded-2xl bg-cloud p-3 text-[11px] text-charcoal-500">
+      {/* Tactile Division Ledger Summary Tile (Zero Glow Bullets) */}
+      <div className="mt-2 rounded-[16px_10px_16px_16px] border border-[#151720]/[0.065] bg-white p-2.5 text-[11px] text-charcoal-500 shadow-sm">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-lavender-500" />
-            {DIVISION_META.icecream.name.km}
+          <span className="flex items-center gap-2 font-medium text-charcoal">
+            <AccentBar division="icecream" />
+            <span>{DIVISION_META.icecream.name.km}</span>
           </span>
-          <span className="num font-semibold text-charcoal">{lang === 'km' ? khDigits(icCount) : icCount}</span>
+          <span className="num rounded-[6px] bg-[#EEF0F6] px-1.5 py-0.5 text-[10.5px] font-bold text-charcoal">
+            {lang === 'km' ? khDigits(icCount) : icCount}
+          </span>
         </div>
-        <div className="mt-1 flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-peach-500" />
-            {DIVISION_META.juice.short.km} ១០០%
+        <div className="mt-1.5 flex items-center justify-between">
+          <span className="flex items-center gap-2 font-medium text-charcoal">
+            <AccentBar division="juice" />
+            <span>{DIVISION_META.juice.short.km} ១០០%</span>
           </span>
-          <span className="num font-semibold text-charcoal">{lang === 'km' ? khDigits(jcCount) : jcCount}</span>
+          <span className="num rounded-[6px] bg-[#EEF0F6] px-1.5 py-0.5 text-[10.5px] font-bold text-charcoal">
+            {lang === 'km' ? khDigits(jcCount) : jcCount}
+          </span>
         </div>
       </div>
     </nav>
   );
 }
 
-/** Compact Division Switcher designed to fit 100% inside the menu bar with ZERO left-right scroll on desktop */
+/**
+ * Recessed Neo-Soft Division Menu Tabs — Zero Glow Bullets, Fits 100% Inside Desktop Top Bar
+ */
 export function DivisionSwitcher() {
   const { filters, setFilters, t, L, branchesOf, lang } = useApp();
   const icN = branchesOf('icecream').length;
   const jcN = branchesOf('juice').length;
   const totN = icN + jcN;
   const cnt = (n: number) => (lang === 'km' ? `${khDigits(n)}` : `${n}`);
-  const opts: { v: DivisionView; dot: string; label: string; count: string }[] = [
-    { v: 'all', dot: '#3F8F62', label: t('allCompany'), count: cnt(totN) },
-    { v: 'icecream', dot: '#7C5CF0', label: L(DIVISION_META.icecream.short), count: cnt(icN) },
-    { v: 'juice', dot: '#E57A54', label: L(DIVISION_META.juice.short), count: cnt(jcN) },
+  const opts: { v: DivisionView; bar: string; label: string; count: string }[] = [
+    { v: 'all', bar: '#2E8555', label: t('allCompany'), count: cnt(totN) },
+    { v: 'icecream', bar: '#6548E2', label: L(DIVISION_META.icecream.short), count: cnt(icN) },
+    { v: 'juice', bar: '#D96B45', label: L(DIVISION_META.juice.short), count: cnt(jcN) },
   ];
   return (
-    <div className="inline-flex items-center gap-0.5 rounded-full bg-cloud p-1">
+    <div className="neo-well inline-flex items-center gap-1 !rounded-[14px] p-1">
       {opts.map((o) => {
         const active = filters.division === o.v;
         return (
@@ -121,13 +196,20 @@ export function DivisionSwitcher() {
             key={o.v}
             onClick={() => setFilters({ division: o.v, store: 0 })}
             className={cx(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition',
-              active ? 'bg-charcoal text-white' : 'text-charcoal-500 hover:text-charcoal',
+              'flex items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-semibold transition sm:px-3',
+              active ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500 hover:text-charcoal',
             )}
           >
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: o.dot }} />
+            <span className="h-3 w-[3px] shrink-0 rounded-[1.5px]" style={{ background: o.bar }} />
             <span>{o.label}</span>
-            <span className={cx('num text-[10.5px]', active ? 'text-white/75' : 'text-charcoal-500/80')}>{o.count}</span>
+            <span
+              className={cx(
+                'num rounded-[6px] px-1.5 py-0.2 text-[10px] font-bold',
+                active ? 'bg-[#EEF0F6] text-charcoal' : 'text-charcoal-500/80',
+              )}
+            >
+              {o.count}
+            </span>
           </button>
         );
       })}
@@ -145,7 +227,7 @@ export function StoreSelect({ value, onChange, allLabel }: { value: number; onCh
   return (
     <div className="flex items-center gap-1">
       <select
-        className="h-8 max-w-[140px] sm:max-w-[175px] rounded-full border border-black/[0.08] bg-white px-2.5 text-xs font-semibold outline-none"
+        className="neo-key h-8 max-w-[140px] rounded-[11px] px-2.5 text-xs font-semibold outline-none sm:max-w-[175px]"
         value={value}
         onChange={(e) => onChange(+e.target.value)}
       >
@@ -162,7 +244,7 @@ export function StoreSelect({ value, onChange, allLabel }: { value: number; onCh
               </option>
             ))}
       </select>
-      <button type="button" onClick={() => setPage('branches')} title={t('branchMgrTitle')} className="icon-circle !h-8 !w-8">
+      <button type="button" onClick={() => setPage('branches')} title={t('branchMgrTitle')} className="icon-circle !h-8 !w-8 !rounded-[10px]">
         <Pencil size={12} />
       </button>
     </div>
@@ -175,11 +257,14 @@ function Header({ onMenu }: { onMenu: () => void }) {
   React.useEffect(() => setRateText(String(rate)), [rate]);
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-black/[0.04] bg-white/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-[#151720]/[0.06] bg-[#F4F6FA]/92 backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 lg:flex-nowrap lg:px-6">
-        {/* Mobile Title + Sync */}
+        {/* Mobile Brand + Sync Chip (Zero Glow Dots) */}
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
-          <span className="truncate text-[15px] font-bold tracking-tight text-charcoal">{t('appName')}</span>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-charcoal text-[11px] font-bold text-white">
+            ១៦
+          </span>
+          <span className="truncate text-[14.5px] font-bold tracking-tight text-charcoal">{t('appName')}</span>
           <button
             type="button"
             onClick={() => {
@@ -187,16 +272,18 @@ function Header({ onMenu }: { onMenu: () => void }) {
               setPage('settings');
             }}
             className={cx(
-              'inline-flex h-6 items-center gap-1 rounded-full px-2 text-[10.5px] font-semibold',
-              syncStatus.connected ? 'bg-mint text-mint-700' : 'bg-cloud text-charcoal-500',
+              'inline-flex h-6 items-center gap-1 rounded-[8px] border px-2 text-[10px] font-bold uppercase tracking-wide',
+              syncStatus.connected
+                ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]'
+                : 'border-[#151720]/[0.07] bg-white text-charcoal-500',
             )}
           >
-            <span className={cx('h-1.5 w-1.5 rounded-full', syncStatus.connected ? 'bg-mint-500' : 'bg-charcoal-500')} />
             <RefreshCw size={10} className={cx(syncStatus.syncing && 'animate-spin')} />
+            <span>{syncStatus.connected ? 'Sync' : 'Local'}</span>
           </button>
         </div>
 
-        {/* Desktop Switchers: Fits 100% without any horizontal scrolling! */}
+        {/* Desktop Switchers: Fits 100% cleanly without horizontal scrolling */}
         <div className="hidden items-center gap-2 lg:flex">
           <DivisionSwitcher />
           <StoreSelect value={filters.store} onChange={(store) => setFilters({ store })} allLabel={t('allStores')} />
@@ -211,7 +298,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
               setEditingSaleId(null);
               setPage('record-closing');
             }}
-            className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[#1F844C] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-95"
+            className="hidden items-center gap-1.5 rounded-[11px] border border-black/15 bg-charcoal px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-charcoal-700 xl:inline-flex"
           >
             <Mic size={13} />
             <span>{t('recordClosingNav')}</span>
@@ -224,20 +311,21 @@ function Header({ onMenu }: { onMenu: () => void }) {
               setPage('settings');
             }}
             className={cx(
-              'hidden lg:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition',
-              syncStatus.connected ? 'bg-mint text-mint-700' : 'bg-cloud text-charcoal-500',
+              'hidden items-center gap-1.5 rounded-[11px] border px-2.5 py-1.5 text-[11px] font-bold transition lg:inline-flex',
+              syncStatus.connected
+                ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]'
+                : 'neo-key text-charcoal-500',
             )}
             title={t('syncTitle')}
           >
-            <span className={cx('h-1.5 w-1.5 rounded-full', syncStatus.connected ? 'bg-mint-500' : 'bg-charcoal-500')} />
-            <span>{syncStatus.mode === 'cloud' ? 'Cloud' : syncStatus.connected ? 'Sync' : 'Local'}</span>
             <RefreshCw size={11} className={cx(syncStatus.syncing && 'animate-spin')} />
+            <span>{syncStatus.mode === 'cloud' ? 'CLOUD' : syncStatus.connected ? 'SYNC' : 'LOCAL'}</span>
           </button>
 
-          <label className="flex items-center gap-1 rounded-full bg-cloud py-1 pl-2.5 pr-1 text-[11px] sm:text-xs" title={t('rateHint')}>
+          <label className="neo-well flex items-center gap-1 !rounded-[12px] py-1 pl-2.5 pr-1 text-[11px] sm:text-xs" title={t('rateHint')}>
             <span className="font-semibold text-charcoal-500">$1=</span>
             <input
-              className="num w-[46px] sm:w-[54px] rounded-full bg-white px-1.5 py-0.5 text-right text-[11px] sm:text-xs font-bold outline-none"
+              className="num neo-key w-[46px] rounded-[8px] px-1.5 py-0.5 text-right text-[11px] font-bold outline-none sm:w-[54px] sm:text-xs"
               type="number"
               min={1}
               value={rateText}
@@ -247,25 +335,32 @@ function Header({ onMenu }: { onMenu: () => void }) {
                 if (v > 0) setRate(v);
               }}
             />
-            <span className="pr-1 font-semibold">៛</span>
+            <span className="pr-1 font-bold text-charcoal">៛</span>
           </label>
 
-          <div className="flex items-center rounded-full bg-cloud p-0.5 text-[11px] sm:text-xs font-semibold">
+          <div className="neo-well flex items-center !rounded-[12px] p-0.5 text-[11px] font-semibold sm:text-xs">
             {(['km', 'en'] as const).map((l) => (
-              <button key={l} onClick={() => setLang(l)} className={cx('rounded-full px-2 py-1 transition', lang === l ? 'bg-charcoal text-white' : 'text-charcoal-500')}>
+              <button
+                key={l}
+                onClick={() => setLang(l)}
+                className={cx(
+                  'rounded-[9px] px-2 py-1 transition',
+                  lang === l ? 'neo-key font-bold text-charcoal' : 'text-charcoal-500',
+                )}
+              >
                 {l === 'km' ? 'ខ្មែរ' : 'EN'}
               </button>
             ))}
           </div>
 
-          <button className="icon-circle !h-8 !w-8 lg:hidden" onClick={onMenu} aria-label="menu">
+          <button className="icon-circle !h-8 !w-8 !rounded-[10px] lg:hidden" onClick={onMenu} aria-label="menu">
             <Menu size={16} />
           </button>
         </div>
       </div>
 
       {/* Row 2 on Mobile only */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-black/[0.03] px-3 py-2 lg:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#151720]/[0.04] px-3 py-2 lg:hidden">
         <DivisionSwitcher />
         <StoreSelect value={filters.store} onChange={(store) => setFilters({ store })} allLabel={t('allStores')} />
       </div>
@@ -273,7 +368,11 @@ function Header({ onMenu }: { onMenu: () => void }) {
   );
 }
 
-/** Mobile Bottom Tab Bar with separate tabs for Daily Sales List vs Record Closing (+ AI Voice) */
+/**
+ * Sculpted Neo-Soft Cradle Dock for Mobile:
+ * Features a smooth SVG concave center scoop cradling the tactile Record Closing button,
+ * plus crisp horizontal top indicator bars on active tabs (zero glow rings or dots).
+ */
 function MobileBottomNav({ onOpenMore }: { onOpenMore: () => void }) {
   const { page, setPage, setEditingSaleId, lang } = useApp();
   const isMore =
@@ -285,67 +384,114 @@ function MobileBottomNav({ onOpenMore }: { onOpenMore: () => void }) {
     page === 'executive' ||
     page === 'settings';
 
+  const TabBtn = ({
+    active,
+    onClick,
+    icon: Icon,
+    label,
+  }: {
+    active: boolean;
+    onClick: () => void;
+    icon: LucideIcon;
+    label: string;
+  }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cx(
+        'relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[10.5px] font-semibold transition',
+        active ? 'text-charcoal font-bold' : 'text-charcoal-500',
+      )}
+    >
+      <span
+        className={cx(
+          'absolute top-0.5 h-[2.5px] w-4 rounded-full transition-opacity',
+          active ? 'bg-charcoal opacity-100' : 'opacity-0',
+        )}
+      />
+      <Icon size={18.5} strokeWidth={active ? 2.3 : 1.75} />
+      <span>{label}</span>
+    </button>
+  );
+
   return (
-    <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.06] bg-white/95 backdrop-blur lg:hidden">
-      <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-2 py-1.5">
-        <button
-          type="button"
-          onClick={() => setPage('dashboard')}
-          className={cx('flex flex-col items-center gap-0.5 py-1 text-[10.5px] font-semibold transition', page === 'dashboard' ? 'text-charcoal' : 'text-charcoal-500')}
+    <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-40 px-2.5 pb-2 lg:hidden pointer-events-none">
+      <div className="pointer-events-auto relative mx-auto max-w-md">
+        {/* Sculpted SVG Neo-Soft Floating Dock with Concave Center Cradle */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_-6px_20px_rgba(18,22,38,0.08)]"
+          viewBox="0 0 400 66"
+          fill="none"
+          preserveAspectRatio="none"
         >
-          <LayoutGrid size={19} strokeWidth={page === 'dashboard' ? 2.3 : 1.75} />
-          <span>{lang === 'km' ? 'ទំព័រដើម' : 'Home'}</span>
-        </button>
+          <path
+            d="M22 8H146C159 8 165 8 172 19C179 30 188 36 200 36C212 36 221 30 228 19C235 8 241 8 254 8H378C389 8 398 17 398 28V46C398 56 389 64 378 64H22C11 64 2 56 2 46V28C2 17 11 8 22 8Z"
+            fill="#FFFFFF"
+            stroke="#151720"
+            strokeOpacity="0.08"
+            strokeWidth="1.1"
+          />
+        </svg>
 
-        <button
-          type="button"
-          onClick={() => setPage('sales')}
-          className={cx('flex flex-col items-center gap-0.5 py-1 text-[10.5px] font-semibold transition', page === 'sales' ? 'text-charcoal' : 'text-charcoal-500')}
-        >
-          <ClipboardList size={19} strokeWidth={page === 'sales' ? 2.3 : 1.75} />
-          <span>{lang === 'km' ? 'បញ្ជីលក់' : 'Sales List'}</span>
-        </button>
+        <div className="relative z-10 grid grid-cols-5 items-end px-2 pt-2 pb-1.5">
+          <TabBtn
+            active={page === 'dashboard'}
+            onClick={() => setPage('dashboard')}
+            icon={LayoutGrid}
+            label={lang === 'km' ? 'ទំព័រដើម' : 'Home'}
+          />
 
-        {/* Center Elevated Button: Dedicated Record Daily Closing + AI Voice Page */}
-        <button
-          type="button"
-          onClick={() => {
-            setEditingSaleId(null);
-            setPage('record-closing');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="flex flex-col items-center justify-center -mt-4"
-        >
-          <span
-            className={cx(
-              'flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition active:scale-95',
-              page === 'record-closing' ? 'bg-[#1F844C] text-white ring-4 ring-mint' : 'bg-charcoal text-white ring-4 ring-white',
-            )}
+          <TabBtn
+            active={page === 'sales'}
+            onClick={() => setPage('sales')}
+            icon={ClipboardList}
+            label={lang === 'km' ? 'បញ្ជីលក់' : 'Sales'}
+          />
+
+          {/* Center Tactile Squircle Medallion nestled inside the SVG Cradle */}
+          <button
+            type="button"
+            onClick={() => {
+              setEditingSaleId(null);
+              setPage('record-closing');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex flex-col items-center justify-center -mt-6"
           >
-            <Mic size={20} />
-          </span>
-          <span className={cx('mt-0.5 text-[10.5px] font-bold', page === 'record-closing' ? 'text-[#1F844C]' : 'text-charcoal')}>
-            {lang === 'km' ? 'កត់ត្រាលក់' : 'Record'}
-          </span>
-        </button>
+            <span
+              className={cx(
+                'flex h-12 w-12 items-center justify-center rounded-[18px] border transition active:scale-95',
+                page === 'record-closing'
+                  ? 'border-[#1B6B3F] bg-[#1F7A49] text-white shadow-[0_8px_18px_-4px_rgba(31,122,73,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]'
+                  : 'border-black/20 bg-charcoal text-white shadow-[0_8px_18px_-4px_rgba(21,23,32,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]',
+              )}
+            >
+              <Mic size={19} />
+            </span>
+            <span
+              className={cx(
+                'mt-1 text-[10px] font-bold',
+                page === 'record-closing' ? 'text-[#1B6B3F]' : 'text-charcoal',
+              )}
+            >
+              {lang === 'km' ? 'កត់ត្រាលក់' : 'Record'}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setPage('unit-cost')}
-          className={cx('flex flex-col items-center gap-0.5 py-1 text-[10.5px] font-semibold transition', page === 'unit-cost' ? 'text-charcoal' : 'text-charcoal-500')}
-        >
-          <Calculator size={19} strokeWidth={page === 'unit-cost' ? 2.3 : 1.75} />
-          <span>{lang === 'km' ? 'ថ្លៃដើម' : '1-Unit Cost'}</span>
-        </button>
+          <TabBtn
+            active={page === 'unit-cost'}
+            onClick={() => setPage('unit-cost')}
+            icon={Calculator}
+            label={lang === 'km' ? 'ថ្លៃដើម' : '1-Unit'}
+          />
 
-        <button
-          type="button"
-          onClick={onOpenMore}
-          className={cx('flex flex-col items-center gap-0.5 py-1 text-[10.5px] font-semibold transition', isMore ? 'text-charcoal' : 'text-charcoal-500')}
-        >
-          <Menu size={19} strokeWidth={isMore ? 2.3 : 1.75} />
-          <span>{lang === 'km' ? 'ម៉ឺនុយ' : 'More'}</span>
-        </button>
+          <TabBtn
+            active={isMore}
+            onClick={onOpenMore}
+            icon={Menu}
+            label={lang === 'km' ? 'ម៉ឺនុយ' : 'More'}
+          />
+        </div>
       </div>
     </nav>
   );
@@ -365,16 +511,16 @@ export function PeriodFilter() {
       <button
         type="button"
         onClick={() => setFilters(filters.period === 'custom' ? { period: '30D' } : { period: 'custom', from: range.from, to: range.to })}
-        className={cx('icon-circle !h-8 !w-8', filters.period === 'custom' && '!bg-charcoal !text-white')}
+        className={cx('icon-circle !h-8 !w-8 !rounded-[10px]', filters.period === 'custom' && '!bg-charcoal !text-white')}
         title={t('pCustom')}
       >
         <Calendar size={14} />
       </button>
       {filters.period === 'custom' && (
         <div className="flex w-full items-center gap-1.5 text-xs sm:w-auto">
-          <input type="date" className="input !w-auto flex-1 !rounded-full !py-1 text-xs" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
+          <input type="date" className="input !w-auto flex-1 !py-1 text-xs" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
           <span>–</span>
-          <input type="date" className="input !w-auto flex-1 !rounded-full !py-1 text-xs" value={filters.to} onChange={(e) => setFilters({ to: e.target.value })} />
+          <input type="date" className="input !w-auto flex-1 !py-1 text-xs" value={filters.to} onChange={(e) => setFilters({ to: e.target.value })} />
         </div>
       )}
     </div>
@@ -401,7 +547,7 @@ export function PageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[20px] font-bold leading-snug tracking-tight text-charcoal sm:text-[24px]">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-xs text-charcoal-500">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs font-medium text-charcoal-500">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {children}
@@ -409,8 +555,9 @@ export function PageHeader({
         </div>
       </div>
       {helper && (
-        <div className="mt-3 rounded-2xl bg-cloud px-4 py-2.5 text-xs leading-relaxed text-charcoal-500">
-          {helper}
+        <div className="mt-3 flex items-start gap-2.5 rounded-[14px_20px_20px_14px] border border-[#151720]/[0.06] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-charcoal-500 shadow-sm">
+          <span className="mt-0.5 h-4 w-[3px] shrink-0 rounded-[1.5px] bg-charcoal/75" />
+          <div>{helper}</div>
         </div>
       )}
     </div>
@@ -420,15 +567,15 @@ export function PageHeader({
 export function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex min-h-full overflow-x-clip bg-white">
-      <aside className="no-print sticky top-0 hidden h-screen w-[228px] shrink-0 border-r border-black/[0.05] bg-white lg:block">
+    <div className="flex min-h-full overflow-x-clip bg-[#F4F6FA]">
+      <aside className="no-print sticky top-0 hidden h-screen w-[232px] shrink-0 border-r border-[#151720]/[0.065] bg-[#EDF0F6] lg:block">
         <Sidebar />
       </aside>
       {open && (
         <div className="no-print fixed inset-0 z-50 bg-charcoal/30 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)}>
-          <aside className="h-full w-[264px] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <button className="icon-circle absolute left-[214px] top-3.5" onClick={() => setOpen(false)}>
-              <X size={16} />
+          <aside className="relative h-full w-[268px] bg-[#EDF0F6] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button className="icon-circle !h-8 !w-8 absolute right-3 top-3 z-10" onClick={() => setOpen(false)}>
+              <X size={15} />
             </button>
             <Sidebar onNavigate={() => setOpen(false)} />
           </aside>

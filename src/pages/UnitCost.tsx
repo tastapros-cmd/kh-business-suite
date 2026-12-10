@@ -343,7 +343,7 @@ export default function UnitCost() {
             {slices.map((s) => (
               <div key={s.key} className="flex items-center justify-between gap-2 rounded-2xl bg-cloud px-3 py-2 text-xs">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
+                  <span className="h-3.5 w-[3px] shrink-0 rounded-[1.5px]" style={{ background: s.color }} />
                   <span className="truncate font-medium">{s.name}</span>
                   <span className="num text-charcoal-500">{fmtPct((s.value / (bd.totalUnitCostUSD || 1)) * 100)}</span>
                 </span>

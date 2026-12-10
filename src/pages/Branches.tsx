@@ -159,8 +159,8 @@ export default function Branches() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="num text-[11px] font-bold text-charcoal-500">{String(idx + 1).padStart(2, '0')}</span>
-                            <span className={cx('h-2 w-2 rounded-full', d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                            <span className="num rounded-[6px] bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-charcoal-500">{String(idx + 1).padStart(2, '0')}</span>
+                            <span className={cx('h-3.5 w-[3px] shrink-0 rounded-[1.5px]', d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                             <span className="text-sm font-bold text-charcoal">{b.name[lang] || b.name.km}</span>
                           </div>
                           {b.location && <div className="mt-0.5 text-[11px] text-charcoal-500">{b.location}</div>}

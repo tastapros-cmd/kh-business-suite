@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, KeyRound, RefreshCw, RotateCcw, Sparkles, Upload } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, KeyRound, RefreshCw, RotateCcw, Upload } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { PageHeader } from '../components/Layout';
 import { Card, cx, Field, Money } from '../components/ui';
@@ -99,8 +99,8 @@ export default function Settings() {
             : 'Connect your Gemini or OpenAI API Key once—enables multimodal Khmer audio understanding, multi-store Telegram message extraction, and automatic math sanity checks!'
         }
         action={
-          <span className={cx('rounded-full px-3 py-1 text-xs font-bold', aiConnected ? 'bg-[#E2F5EA] text-[#1F844C]' : 'bg-white text-charcoal-500')}>
-            {aiConnected ? '● AI API ACTIVE' : '○ NOT SET'}
+          <span className={cx('rounded-[9px] border px-3 py-1 text-xs font-bold', aiConnected ? 'border-[#2E8555]/20 bg-[#E6F4EC] text-[#1B6B3F]' : 'border-[#151720]/10 bg-white text-charcoal-500')}>
+            {aiConnected ? 'API ACTIVE' : 'NOT SET'}
           </span>
         }
       >
@@ -159,8 +159,8 @@ export default function Settings() {
                 />
               </Field>
             ) : (
-              <div className="rounded-2xl bg-cloud p-3 text-xs text-charcoal-500">
-                <Sparkles size={14} className="mr-1 inline text-lavender-700" />
+              <div className="neo-well p-3 text-xs text-charcoal-500">
+                <ExternalLink size={13} className="mr-1.5 inline text-charcoal" />
                 {lang === 'km' ? (
                   <>
                     យក Google Gemini API Key ឥតគិតថ្លៃពី{' '}
@@ -210,11 +210,11 @@ export default function Settings() {
               </span>
               <span
                 className={cx(
-                  'rounded-full px-2.5 py-0.5 text-[11px] font-bold',
-                  syncStatus.connected ? 'bg-mint text-mint-700' : 'bg-cloud text-charcoal-500',
+                  'rounded-[8px] border px-2.5 py-0.5 text-[11px] font-bold',
+                  syncStatus.connected ? 'border-[#2E8555]/20 bg-mint text-mint-700' : 'border-[#151720]/10 bg-cloud text-charcoal-500',
                 )}
               >
-                {syncStatus.connected ? '● LIVE' : 'LOCAL'}
+                {syncStatus.connected ? 'LIVE SYNC' : 'LOCAL'}
               </span>
             </div>
             <div className="mt-3 space-y-2">

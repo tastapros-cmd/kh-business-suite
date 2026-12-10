@@ -277,7 +277,7 @@ export default function Expenses() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 text-sm font-bold text-charcoal">
-                          <span className={cx('h-2 w-2 shrink-0 rounded-full', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                          <span className={cx('h-3.5 w-[3px] shrink-0 rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                           <span className="truncate">{c ? L(c.name) : r.category}</span>
                         </div>
                         <div className="mt-0.5 text-[11px] text-charcoal-500">
@@ -320,7 +320,7 @@ export default function Expenses() {
                         <td className="num text-xs">{fmtDate(r.date, lang)}</td>
                         <td className="text-xs font-semibold">
                           <div className="flex items-center gap-2">
-                            <span className={cx('h-2 w-2 rounded-full', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                            <span className={cx('h-3.5 w-[3px] shrink-0 rounded-[1.5px]', r.division === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
                             <span>{branchName(r.division, r.store)}</span>
                           </div>
                         </td>

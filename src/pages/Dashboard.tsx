@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, Mic, PlusCircle } from 'lucide-react';
+import { Calculator, ChevronRight, ClipboardList, Mic, PlusCircle, ShieldCheck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useScoped } from '../state/useScoped';
 import { PageHeader } from '../components/Layout';
-import { Card, ChangeBadge, cx, HeroClayCard, KpiCard, Money, Pills, Severity } from '../components/ui';
+import { AccentBar, Card, ChangeBadge, cx, HeroClayCard, KpiCard, Money, Pills, Severity } from '../components/ui';
 import { Clay3D } from '../components/Icons3D';
 import { Sparkline, StripedBars } from '../components/charts';
 import { branchRows, computeAlerts, dailySeries, pctChange, scope, scopeProd, stockValue, summarize } from '../lib/calc';
@@ -173,30 +173,94 @@ export default function Dashboard() {
         </button>
       </PageHeader>
 
-      {/* Mobile Quick AI Voice Closing Banner */}
-      <button
-        type="button"
-        onClick={() => {
-          setEditingSaleId(null);
-          setPage('record-closing');
-        }}
-        className="mb-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-charcoal px-4 py-3 text-left text-white shadow-soft transition active:scale-[0.99] sm:hidden"
-      >
-        <span className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
-            <Mic size={16} />
-          </span>
-          <span>
-            <span className="block text-xs font-bold">
-              {lang === 'km' ? 'និយាយកត់ត្រាការលក់ថ្ងៃនេះ (AI Voice)' : 'Record Today’s Closing by Voice'}
-            </span>
-            <span className="block text-[10.5px] text-white/70">
-              {lang === 'km' ? 'គ្រាន់តែនិយាយ ប្រព័ន្ធនឹងកត់ត្រាស្វ័យប្រវត្តិ' : 'Just speak and it saves automatically'}
-            </span>
-          </span>
-        </span>
-        <ChevronRight size={16} className="text-white/70" />
-      </button>
+      {/* Sculpted Neo-Soft 4-Action Command Deck with Contoured Bottom Chevron Apron */}
+      <div className="mb-5">
+        <div className="relative overflow-hidden rounded-[24px_14px_24px_24px] border border-[#151720]/[0.07] bg-white p-3 shadow-soft sm:p-4">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingSaleId(null);
+                setPage('record-closing');
+              }}
+              className="group flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-black/15 bg-charcoal px-2 py-3 text-center text-white shadow-sm transition active:translate-y-[1px] hover:bg-charcoal-700 sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-white/14">
+                <Mic size={17} />
+              </span>
+              <span className="min-w-0 sm:text-left">
+                <span className="block truncate text-[11px] font-bold sm:text-xs">
+                  {lang === 'km' ? 'កត់ត្រាលក់' : 'Record'}
+                </span>
+                <span className="hidden truncate text-[10.5px] text-white/70 sm:block">
+                  {lang === 'km' ? 'សំឡេង / បិទបញ្ជី' : 'Voice & Closing'}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPage('sales')}
+              className="neo-key flex flex-col items-center justify-center gap-1.5 rounded-[16px] px-2 py-3 text-center transition hover:bg-[#FAFBFD] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#EEF0F6] text-charcoal">
+                <ClipboardList size={17} />
+              </span>
+              <span className="min-w-0 sm:text-left">
+                <span className="block truncate text-[11px] font-bold text-charcoal sm:text-xs">
+                  {lang === 'km' ? 'បញ្ជីលក់' : 'Sales'}
+                </span>
+                <span className="hidden truncate text-[10.5px] text-charcoal-500 sm:block">
+                  {lang === 'km' ? 'ថ្ងៃ • ខែ • ឆ្នាំ' : 'Day • Month • Year'}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPage('unit-cost')}
+              className="neo-key flex flex-col items-center justify-center gap-1.5 rounded-[16px] px-2 py-3 text-center transition hover:bg-[#FAFBFD] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-lavender text-lavender-700">
+                <Calculator size={17} />
+              </span>
+              <span className="min-w-0 sm:text-left">
+                <span className="block truncate text-[11px] font-bold text-charcoal sm:text-xs">
+                  {lang === 'km' ? 'ថ្លៃដើម ១ឯកតា' : '1-Unit Cost'}
+                </span>
+                <span className="hidden truncate text-[10.5px] text-charcoal-500 sm:block">
+                  {lang === 'km' ? '១កែវ / ១ដប ពិត' : 'True Cup / Bottle'}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPage(div === 'juice' ? 'audit-juice' : 'audit-icecream')}
+              className="neo-key flex flex-col items-center justify-center gap-1.5 rounded-[16px] px-2 py-3 text-center transition hover:bg-[#FAFBFD] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-mint text-mint-700">
+                <ShieldCheck size={17} />
+              </span>
+              <span className="min-w-0 sm:text-left">
+                <span className="block truncate text-[11px] font-bold text-charcoal sm:text-xs">
+                  {lang === 'km' ? 'សវនកម្ម' : 'Auditor'}
+                </span>
+                <span className="hidden truncate text-[10.5px] text-charcoal-500 sm:block">
+                  {lang === 'km' ? 'ពិនិត្យចំណេញខាត' : 'P&L & Leaks'}
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+        {/* Contoured Bottom Chevron Apron */}
+        <div className="pointer-events-none mx-auto -mt-[1px] flex justify-center">
+          <svg width="80" height="12" viewBox="0 0 80 12" fill="none">
+            <path d="M0 0C15 0 22 11 40 11C58 11 65 0 80 0H0Z" fill="#FFFFFF" />
+            <path d="M1 0.5C15.5 0.5 22.5 11 40 11C57.5 11 64.5 0.5 79 0.5" stroke="#151720" strokeOpacity="0.08" strokeWidth="1" />
+          </svg>
+        </div>
+      </div>
 
       {/* Top Grid */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
@@ -333,24 +397,24 @@ export default function Dashboard() {
               </button>
             }
           >
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="neo-well grid grid-cols-3 gap-2 p-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setFilters({ division: 'icecream' });
                   setPage('unit-cost');
                 }}
-                className="flex flex-col items-center rounded-[22px] bg-cloud px-2.5 py-3.5 text-center transition hover:bg-cloud-200/70"
+                className="neo-key flex flex-col items-center rounded-[16px] px-2.5 py-3 text-center hover:bg-[#FAFBFD]"
               >
-                <Clay3D name="icecream" size={60} />
-                <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-charcoal">
-                  <span className="h-2 w-2 rounded-full bg-lavender-500" />
+                <Clay3D name="icecream" size={58} />
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <AccentBar division="icecream" />
                   <span className="truncate">{L(DIVISION_META.icecream.short)}</span>
                 </div>
                 <div className="mt-1">
                   <Money usd={icUnit.totalUnitCostUSD} size="xs" exactUnit />
                 </div>
-                <div className="num mt-0.5 text-[10.5px] font-semibold text-[#1F844C]">
+                <div className="num mt-0.5 text-[10.5px] font-bold text-[#1B6B3F]">
                   {lang === 'km' ? 'ចំណេញ' : 'Profit'} +${icUnit.netProfitPerUnitUSD.toFixed(2)}
                 </div>
               </button>
@@ -361,17 +425,17 @@ export default function Dashboard() {
                   setFilters({ division: 'juice' });
                   setPage('unit-cost');
                 }}
-                className="flex flex-col items-center rounded-[22px] bg-cloud px-2.5 py-3.5 text-center transition hover:bg-cloud-200/70"
+                className="neo-key flex flex-col items-center rounded-[16px] px-2.5 py-3 text-center hover:bg-[#FAFBFD]"
               >
-                <Clay3D name="juice" size={60} />
-                <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-charcoal">
-                  <span className="h-2 w-2 rounded-full bg-peach-500" />
+                <Clay3D name="juice" size={58} />
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <AccentBar division="juice" />
                   <span className="truncate">{L(DIVISION_META.juice.short)}</span>
                 </div>
                 <div className="mt-1">
                   <Money usd={jcUnit.totalUnitCostUSD} size="xs" exactUnit />
                 </div>
-                <div className="num mt-0.5 text-[10.5px] font-semibold text-[#1F844C]">
+                <div className="num mt-0.5 text-[10.5px] font-bold text-[#1B6B3F]">
                   {lang === 'km' ? 'ចំណេញ' : 'Profit'} +${jcUnit.netProfitPerUnitUSD.toFixed(2)}
                 </div>
               </button>
@@ -379,17 +443,17 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setPage('sales')}
-                className="flex flex-col items-center rounded-[22px] bg-cloud px-2.5 py-3.5 text-center transition hover:bg-cloud-200/70"
+                className="neo-key flex flex-col items-center rounded-[16px] px-2.5 py-3 text-center hover:bg-[#FAFBFD]"
               >
-                <Clay3D name="khqr" size={60} />
-                <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-charcoal">
-                  <span className="h-2 w-2 rounded-full bg-mint-500" />
+                <Clay3D name="khqr" size={58} />
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-charcoal">
+                  <AccentBar color="#2E8555" />
                   <span>KHQR</span>
                 </div>
                 <div className="mt-1">
                   <Money usd={s.khqr} size="xs" />
                 </div>
-                <div className="num mt-0.5 text-[10.5px] font-semibold text-mint-700">
+                <div className="num mt-0.5 text-[10.5px] font-bold text-mint-700">
                   {fmtPct(khqrPct, 0)} • Cash {fmtPct(100 - khqrPct, 0)}
                 </div>
               </button>
@@ -448,7 +512,7 @@ export default function Dashboard() {
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cx(
-                        'num flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                        'num flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-xs font-bold',
                         d === 'icecream' ? 'bg-lavender text-lavender-700' : 'bg-peach text-peach-700',
                       )}
                     >
@@ -490,8 +554,8 @@ export default function Dashboard() {
                     <tr key={`${d}-${row.store}`}>
                       <td className="num text-xs font-semibold text-charcoal-500">{String(idx + 1).padStart(2, '0')}</td>
                       <td>
-                        <div className="flex items-center gap-2">
-                          <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', d === 'icecream' ? 'bg-lavender-500' : 'bg-peach-500')} />
+                        <div className="flex items-center gap-2.5">
+                          <AccentBar division={d} />
                           <div>
                             <div className="font-semibold text-charcoal">{row.branch.name[lang] || row.branch.name.km}</div>
                             <div className="text-[11px] text-charcoal-500">
@@ -546,16 +610,16 @@ export default function Dashboard() {
         >
           <div className="space-y-3">
             {strategy.actions.slice(0, 4).map((act) => (
-              <div key={act.id} className="flex items-start justify-between gap-3 rounded-2xl bg-cloud p-3.5">
+              <div key={act.id} className="neo-well flex items-start justify-between gap-3 p-3.5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className={cx('h-2 w-2 shrink-0 rounded-full', act.priority === 'high' ? 'bg-[#C93636]' : 'bg-peach-500')} />
+                    <AccentBar color={act.priority === 'high' ? '#B92B2B' : '#D96B45'} />
                     <span className="truncate text-xs font-bold text-charcoal">
                       {L(act.branchLabel)} • {L(act.category)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-charcoal-500">{L(act.finding)}</p>
-                  <p className="mt-1 text-[11.5px] font-semibold text-charcoal">👉 {L(act.recommendation)}</p>
+                  <p className="mt-1 text-[11.5px] font-semibold text-charcoal">{L(act.recommendation)}</p>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="text-[10px] font-medium text-charcoal-500">+{lang === 'km' ? 'ក្នុង១ខែ' : '/mo'}</div>
